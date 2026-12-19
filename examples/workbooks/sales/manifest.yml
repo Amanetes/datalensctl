@@ -1,0 +1,11 @@
+apiVersion: datalensctl/v1alpha1
+kind: Workbook
+metadata:
+  name: sales
+  path: workbooks/sales
+spec:
+  objects:
+  - dataset.orders
+  - chart.orders_by_day
+  externalBindings:
+  - connection.clickhouse_main

@@ -1,0 +1,4 @@
+organizationId: ${DL_ORG}
+state:
+  backend: local
+  path: custom/{environment}-state.json

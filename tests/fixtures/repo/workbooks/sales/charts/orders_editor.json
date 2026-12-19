@@ -1,0 +1,25 @@
+{
+  "apiVersion": "datalensctl/v1alpha1",
+  "kind": "editor-chart",
+  "metadata": {
+    "logicalId": "chart.orders_editor",
+    "title": "Editor"
+  },
+  "spec": {
+    "entry": {
+      "data": {
+        "js": "module.exports = {};\n",
+        "params": {
+          "n": 10
+        }
+      },
+      "meta": null,
+      "annotation": {
+        "description": ""
+      },
+      "type": "table_node",
+      "version": 2
+    },
+    "mode": "save"
+  }
+}

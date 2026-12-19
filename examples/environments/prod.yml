@@ -1,0 +1,12 @@
+# Боевое окружение: state хранится в S3-совместимом хранилище.
+# Учётные данные — стандартные переменные AWS_ACCESS_KEY_ID и AWS_SECRET_ACCESS_KEY.
+organizationId: ${DATALENS_ORGANIZATION_ID}
+collectionId: ${DATALENS_PROD_COLLECTION_ID}
+tokenEnv: DATALENS_IAM_TOKEN
+state:
+  backend: s3
+  bucket: ${DATALENS_STATE_BUCKET}
+  key: datalens-state/{environment}.json
+  endpointUrl: ${DATALENS_STATE_ENDPOINT}
+bindings:
+  connection.clickhouse_main: DATALENS_PROD_CLICKHOUSE_CONNECTION_ID

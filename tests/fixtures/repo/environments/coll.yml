@@ -1,0 +1,5 @@
+organizationId: org-1
+endpoint: http://dl.test/coll/
+tokenEnv: DL_TOKEN
+bindings:
+  connection.clickhouse_main: DL_CONN

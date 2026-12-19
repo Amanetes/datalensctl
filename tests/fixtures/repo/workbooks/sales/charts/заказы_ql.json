@@ -1,0 +1,19 @@
+{
+  "apiVersion": "datalensctl/v1alpha1",
+  "kind": "ql-chart",
+  "metadata": {
+    "logicalId": "chart.orders_ql",
+    "title": "Заказы QL"
+  },
+  "spec": {
+    "template": "ql",
+    "annotation": {
+      "description": "Запрос «по дням»"
+    },
+    "mode": "save",
+    "data": {
+      "queryValue": "select toDate(created) as d, count() from orders group by d",
+      "connectionRef": "connection.clickhouse_main"
+    }
+  }
+}

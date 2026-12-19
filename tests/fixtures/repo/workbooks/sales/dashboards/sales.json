@@ -1,0 +1,40 @@
+{
+  "apiVersion": "datalensctl/v1alpha1",
+  "kind": "dashboard",
+  "metadata": {
+    "logicalId": "dashboard.sales",
+    "title": "Продажи"
+  },
+  "spec": {
+    "entry": {
+      "data": {
+        "schemeVersion": 8,
+        "tabs": [
+          {
+            "id": "t1",
+            "title": "Обзор",
+            "items": [
+              {
+                "id": "i1",
+                "data": {
+                  "chartId": "chart.orders_by_day"
+                }
+              }
+            ]
+          }
+        ]
+      },
+      "meta": {
+        "title": "Продажи 😀"
+      },
+      "annotation": {
+        "description": "Dashboard"
+      }
+    },
+    "mode": "save"
+  },
+  "refs": {
+    "id:ds-1": "dataset.orders",
+    "id:wz-1": "chart.orders_by_day"
+  }
+}

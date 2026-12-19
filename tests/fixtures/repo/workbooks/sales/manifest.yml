@@ -1,0 +1,16 @@
+apiVersion: datalensctl/v1alpha1
+kind: Workbook
+metadata:
+  name: sales
+  path: workbooks/sales
+spec:
+  objects:
+  - dataset.orders
+  - chart.orders_by_day
+  - chart.orders_ql
+  - chart.orders_editor
+  - dashboard.sales
+  dbtModels:
+  - dm_orders
+  externalBindings:
+  - connection.clickhouse_main

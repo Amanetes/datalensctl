@@ -1,0 +1,380 @@
+[
+ {
+  "method": "POST",
+  "path": "/mix/rpc/getDataset",
+  "status": 200,
+  "content_type": "application/json",
+  "body": "{\"id\": \"ds-1\", \"revId\": \"r-ds\", \"updatedAt\": \"2026-01-01T00:00:00Z\", \"permissions\": {\"edit\": true}, \"Token\": \"zzz\", \"connectionId\": \"conn-prod\", \"name\": \"Orders\", \"fields\": [{\"guid\": \"f-amount\", \"title\": \"Сумма, ₽\", \"ref_field_ids\": [\"b\", \"a\"], \"precision\": 2, \"weight\": 1.5}, {\"guid\": \"f-day\", \"title\": \"День\", \"ref_field_ids\": [], \"hidden\": false, \"limit\": null}]}"
+ },
+ {
+  "method": "POST",
+  "path": "/mix/rpc/getWizardChart",
+  "status": 200,
+  "content_type": "application/json",
+  "body": "{\"entry\": {\"entryId\": \"wz-1\", \"revId\": \"r-wz\", \"tenantId\": \"t\", \"data\": {\"datasetId\": \"ds-1\", \"visualization\": {\"id\": \"line\"}, \"colors\": []}, \"annotation\": null}}"
+ },
+ {
+  "method": "POST",
+  "path": "/mix/rpc/*",
+  "status": 404,
+  "content_type": "application/json",
+  "body": "{\"message\": \"Объект не найден\", \"code\": \"NOT_FOUND\"}"
+ },
+ {
+  "method": "POST",
+  "path": "/noop/rpc/getDataset",
+  "status": 200,
+  "content_type": "application/json",
+  "body": "{\"dataset\": {\"datasetId\": \"pl-1\", \"revId\": \"r-pl\", \"name\": \"Plain\", \"big\": 12345678901234567890, \"ratio\": 1e+16, \"tiny\": 1e-07, \"neg\": -0.0}}"
+ },
+ {
+  "method": "POST",
+  "path": "/conflict/rpc/getDataset",
+  "status": 200,
+  "content_type": "application/json",
+  "body": "{\"id\": \"ds-1\", \"revId\": \"r-ds\", \"updatedAt\": \"2026-01-01T00:00:00Z\", \"permissions\": {\"edit\": true}, \"Token\": \"zzz\", \"connectionId\": \"conn-prod\", \"name\": \"Orders\", \"fields\": [{\"guid\": \"f-amount\", \"title\": \"Сумма, ₽\", \"ref_field_ids\": [\"b\", \"a\"], \"precision\": 2, \"weight\": 1.5}, {\"guid\": \"f-day\", \"title\": \"День\", \"ref_field_ids\": [], \"hidden\": false, \"limit\": null}]}"
+ },
+ {
+  "method": "POST",
+  "path": "/pull/rpc/getDataset",
+  "status": 200,
+  "content_type": "application/json",
+  "body": "{\"id\": \"ds-1\", \"revId\": \"r-ds\", \"connectionId\": \"conn-prod\", \"name\": \"Orders v2\", \"fields\": [{\"guid\": \"f-amount\", \"title\": \"Сумма, ₽\", \"ref_field_ids\": [\"b\", \"a\"], \"precision\": 2, \"weight\": 1.5}, {\"guid\": \"f-day\", \"title\": \"День\", \"ref_field_ids\": [], \"hidden\": false, \"limit\": null}]}"
+ },
+ {
+  "method": "POST",
+  "path": "/fresh/rpc/getDataset",
+  "status": 200,
+  "content_type": "application/json",
+  "body": "{\"id\": \"ds-new\", \"revId\": \"v1\", \"connectionId\": \"conn-prod\", \"name\": \"Orders\", \"fields\": [{\"guid\": \"f-amount\", \"title\": \"Сумма, ₽\", \"ref_field_ids\": [\"a\", \"b\"], \"precision\": 2, \"weight\": 1.5}, {\"guid\": \"f-day\", \"title\": \"День\", \"ref_field_ids\": [], \"hidden\": false, \"limit\": null}]}"
+ },
+ {
+  "method": "POST",
+  "path": "/fresh/rpc/createDataset",
+  "status": 200,
+  "content_type": "application/json",
+  "body": "{\"id\": \"ds-new\", \"revId\": \"c1\"}"
+ },
+ {
+  "method": "POST",
+  "path": "/vfail/rpc/getDataset",
+  "status": 200,
+  "content_type": "application/json",
+  "body": "{\"id\": \"ds-1\", \"revId\": \"r-ds\", \"connectionId\": \"conn-prod\", \"name\": \"Orders v2\", \"fields\": [{\"guid\": \"f-amount\", \"title\": \"Сумма, ₽\", \"ref_field_ids\": [\"b\", \"a\"], \"precision\": 2, \"weight\": 1.5}, {\"guid\": \"f-day\", \"title\": \"День\", \"ref_field_ids\": [], \"hidden\": false, \"limit\": null}]}"
+ },
+ {
+  "method": "POST",
+  "path": "/vfail/rpc/createDataset",
+  "status": 200,
+  "content_type": "application/json",
+  "body": "{\"id\": \"ds-new\", \"revId\": \"c1\"}"
+ },
+ {
+  "method": "POST",
+  "path": "/conflict/rpc/getWizardChart",
+  "status": 200,
+  "content_type": "application/json",
+  "body": "{\"entry\": {\"entryId\": \"wz-1\", \"revId\": \"r-wz\", \"tenantId\": \"t\", \"data\": {\"datasetId\": \"ds-1\", \"visualization\": {\"id\": \"line\"}, \"colors\": []}, \"annotation\": null}}"
+ },
+ {
+  "method": "POST",
+  "path": "/pull/rpc/getWizardChart",
+  "status": 200,
+  "content_type": "application/json",
+  "body": "{\"entry\": {\"entryId\": \"wz-1\", \"revId\": \"r-wz\", \"tenantId\": \"t\", \"data\": {\"datasetId\": \"ds-1\", \"visualization\": {\"id\": \"line\"}, \"colors\": []}, \"annotation\": null}}"
+ },
+ {
+  "method": "POST",
+  "path": "/fresh/rpc/getWizardChart",
+  "status": 200,
+  "content_type": "application/json",
+  "body": "{\"entry\": {\"entryId\": \"wz-new\", \"revId\": \"v1\", \"data\": {\"datasetId\": \"ds-new\", \"visualization\": {\"id\": \"line\"}, \"colors\": []}, \"annotation\": {\"description\": \"\"}}}"
+ },
+ {
+  "method": "POST",
+  "path": "/fresh/rpc/createWizardChart",
+  "status": 200,
+  "content_type": "application/json",
+  "body": "{\"entry\": {\"entryId\": \"wz-new\", \"revId\": \"c1\"}}"
+ },
+ {
+  "method": "POST",
+  "path": "/vfail/rpc/getWizardChart",
+  "status": 200,
+  "content_type": "application/json",
+  "body": "{\"entry\": {\"entryId\": \"wz-new\", \"revId\": \"v1\", \"data\": {\"datasetId\": \"ds-new\", \"visualization\": {\"id\": \"line\"}, \"colors\": []}, \"annotation\": {\"description\": \"\"}}}"
+ },
+ {
+  "method": "POST",
+  "path": "/vfail/rpc/createWizardChart",
+  "status": 200,
+  "content_type": "application/json",
+  "body": "{\"entry\": {\"entryId\": \"wz-new\", \"revId\": \"c1\"}}"
+ },
+ {
+  "method": "POST",
+  "path": "/conflict/rpc/getQLChart",
+  "status": 200,
+  "content_type": "application/json",
+  "body": "{\"entry\": {\"entryId\": \"ql-1\", \"revId\": \"r-ql\", \"template\": \"ql\", \"data\": {\"queryValue\": \"select toDate(created) as d, count() from orders group by d\", \"connectionRef\": \"conn-prod\"}, \"annotation\": {\"description\": \"Запрос «по дням»\"}, \"createdBy\": \"u\"}}"
+ },
+ {
+  "method": "POST",
+  "path": "/pull/rpc/getQLChart",
+  "status": 200,
+  "content_type": "application/json",
+  "body": "{\"entry\": {\"entryId\": \"ql-1\", \"revId\": \"r-ql\", \"template\": \"ql\", \"data\": {\"queryValue\": \"select toDate(created) as d, count() from orders group by d\", \"connectionRef\": \"conn-prod\"}, \"annotation\": {\"description\": \"Запрос «по дням»\"}, \"createdBy\": \"u\"}}"
+ },
+ {
+  "method": "POST",
+  "path": "/fresh/rpc/getQLChart",
+  "status": 200,
+  "content_type": "application/json",
+  "body": "{\"entry\": {\"entryId\": \"ql-new\", \"revId\": \"v1\", \"template\": \"ql\", \"annotation\": {\"description\": \"Запрос «по дням»\"}, \"data\": {\"queryValue\": \"select toDate(created) as d, count() from orders group by d\", \"connectionRef\": \"conn-prod\"}}}"
+ },
+ {
+  "method": "POST",
+  "path": "/fresh/rpc/createQLChart",
+  "status": 200,
+  "content_type": "application/json",
+  "body": "{\"entry\": {\"entryId\": \"ql-new\", \"revId\": \"c1\"}}"
+ },
+ {
+  "method": "POST",
+  "path": "/vfail/rpc/getQLChart",
+  "status": 200,
+  "content_type": "application/json",
+  "body": "{\"entry\": {\"entryId\": \"ql-new\", \"revId\": \"v1\", \"template\": \"ql\", \"annotation\": {\"description\": \"Запрос «по дням»\"}, \"data\": {\"queryValue\": \"select toDate(created) as d, count() from orders group by d\", \"connectionRef\": \"conn-prod\"}}}"
+ },
+ {
+  "method": "POST",
+  "path": "/vfail/rpc/createQLChart",
+  "status": 200,
+  "content_type": "application/json",
+  "body": "{\"entry\": {\"entryId\": \"ql-new\", \"revId\": \"c1\"}}"
+ },
+ {
+  "method": "POST",
+  "path": "/conflict/rpc/getEditorChart",
+  "status": 200,
+  "content_type": "application/json",
+  "body": "{\"entry\": {\"entryId\": \"ed-1\", \"revision\": 7, \"data\": {\"js\": \"module.exports = {};\\n\", \"params\": {\"n\": 10}}, \"meta\": null, \"annotation\": {\"description\": \"\"}, \"type\": \"table_node\", \"version\": 2, \"key\": \"folder/editor\", \"scope\": \"widget\"}}"
+ },
+ {
+  "method": "POST",
+  "path": "/pull/rpc/getEditorChart",
+  "status": 200,
+  "content_type": "application/json",
+  "body": "{\"entry\": {\"entryId\": \"ed-1\", \"revision\": 7, \"data\": {\"js\": \"module.exports = {};\\n\", \"params\": {\"n\": 10}}, \"meta\": null, \"annotation\": {\"description\": \"\"}, \"type\": \"table_node\", \"version\": 2, \"key\": \"folder/editor\", \"scope\": \"widget\"}}"
+ },
+ {
+  "method": "POST",
+  "path": "/fresh/rpc/getEditorChart",
+  "status": 200,
+  "content_type": "application/json",
+  "body": "{\"entry\": {\"entryId\": \"ed-new\", \"revId\": \"v1\", \"data\": {\"js\": \"module.exports = {};\\n\", \"params\": {\"n\": 10}}, \"meta\": null, \"annotation\": {\"description\": \"\"}, \"type\": \"table_node\", \"version\": 2}}"
+ },
+ {
+  "method": "POST",
+  "path": "/fresh/rpc/createEditorChart",
+  "status": 200,
+  "content_type": "application/json",
+  "body": "{\"entry\": {\"entryId\": \"ed-new\", \"revId\": \"c1\"}}"
+ },
+ {
+  "method": "POST",
+  "path": "/vfail/rpc/getEditorChart",
+  "status": 200,
+  "content_type": "application/json",
+  "body": "{\"entry\": {\"entryId\": \"ed-new\", \"revId\": \"v1\", \"data\": {\"js\": \"module.exports = {};\\n\", \"params\": {\"n\": 10}}, \"meta\": null, \"annotation\": {\"description\": \"\"}, \"type\": \"table_node\", \"version\": 2}}"
+ },
+ {
+  "method": "POST",
+  "path": "/vfail/rpc/createEditorChart",
+  "status": 200,
+  "content_type": "application/json",
+  "body": "{\"entry\": {\"entryId\": \"ed-new\", \"revId\": \"c1\"}}"
+ },
+ {
+  "method": "POST",
+  "path": "/conflict/rpc/getDashboard",
+  "status": 200,
+  "content_type": "application/json",
+  "body": "{\"dashboard\": {\"entryId\": \"db-1\", \"revId\": \"r-db\", \"data\": {\"schemeVersion\": 8, \"tabs\": [{\"id\": \"t1\", \"title\": \"Обзор\", \"items\": [{\"id\": \"i1\", \"data\": {\"chartId\": \"wz-1\"}}]}]}, \"meta\": {\"title\": \"Продажи 😀\"}, \"annotation\": {\"description\": \"Dashboard\"}, \"isFavorite\": false}}"
+ },
+ {
+  "method": "POST",
+  "path": "/pull/rpc/getDashboard",
+  "status": 200,
+  "content_type": "application/json",
+  "body": "{\"dashboard\": {\"entryId\": \"db-1\", \"revId\": \"r-db\", \"data\": {\"schemeVersion\": 8, \"tabs\": [{\"id\": \"t1\", \"title\": \"Обзор\", \"items\": [{\"id\": \"i1\", \"data\": {\"chartId\": \"wz-1\"}}]}]}, \"meta\": {\"title\": \"Продажи 😀\"}, \"annotation\": {\"description\": \"Dashboard\"}, \"isFavorite\": false}}"
+ },
+ {
+  "method": "POST",
+  "path": "/fresh/rpc/getDashboard",
+  "status": 200,
+  "content_type": "application/json",
+  "body": "{\"entry\": {\"entryId\": \"db-new\", \"revId\": \"v1\", \"data\": {\"schemeVersion\": 8, \"tabs\": [{\"id\": \"t1\", \"title\": \"Обзор\", \"items\": [{\"id\": \"i1\", \"data\": {\"chartId\": \"wz-new\"}}]}]}, \"meta\": {\"title\": \"Продажи 😀\"}, \"annotation\": {\"description\": \"Dashboard\"}}}"
+ },
+ {
+  "method": "POST",
+  "path": "/fresh/rpc/createDashboard",
+  "status": 200,
+  "content_type": "application/json",
+  "body": "{\"entry\": {\"entryId\": \"db-new\", \"revId\": \"c1\"}}"
+ },
+ {
+  "method": "POST",
+  "path": "/vfail/rpc/getDashboard",
+  "status": 200,
+  "content_type": "application/json",
+  "body": "{\"entry\": {\"entryId\": \"db-new\", \"revId\": \"v1\", \"data\": {\"schemeVersion\": 8, \"tabs\": [{\"id\": \"t1\", \"title\": \"Обзор\", \"items\": [{\"id\": \"i1\", \"data\": {\"chartId\": \"wz-new\"}}]}]}, \"meta\": {\"title\": \"Продажи 😀\"}, \"annotation\": {\"description\": \"Dashboard\"}}}"
+ },
+ {
+  "method": "POST",
+  "path": "/vfail/rpc/createDashboard",
+  "status": 200,
+  "content_type": "application/json",
+  "body": "{\"entry\": {\"entryId\": \"db-new\", \"revId\": \"c1\"}}"
+ },
+ {
+  "method": "POST",
+  "path": "/retry/rpc/*",
+  "status": 503,
+  "content_type": "application/json",
+  "body": "{\"code\": \"ERR_LIMIT\"}"
+ },
+ {
+  "method": "POST",
+  "path": "/imp/rpc/getWorkbookEntries",
+  "status": 200,
+  "content_type": "application/json",
+  "body": "{\"entries\": [{\"entryId\": \"conn-prod\", \"scope\": \"connection\"}, {\"entryId\": \"ds-1\", \"scope\": \"dataset\"}, {\"entryId\": \"wz-1\", \"scope\": \"widget\", \"type\": \"metric_wizard_node\"}, {\"entryId\": \"wz-2\", \"scope\": \"widget\", \"type\": \"graph_wizard_node\"}, {\"entryId\": \"db-1\", \"scope\": \"dash\"}, {\"entryId\": \"rep-1\", \"scope\": \"report\"}, \"junk\", {\"scope\": \"dataset\"}]}"
+ },
+ {
+  "method": "POST",
+  "path": "/coll/rpc/getWorkbookEntries",
+  "status": 200,
+  "content_type": "application/json",
+  "body": "{\"entries\": [{\"entryId\": \"conn-prod\", \"scope\": \"connection\"}, {\"entryId\": \"ds-1\", \"scope\": \"dataset\"}, {\"entryId\": \"wz-1\", \"scope\": \"widget\", \"type\": \"metric_wizard_node\"}, {\"entryId\": \"wz-2\", \"scope\": \"widget\", \"type\": \"graph_wizard_node\"}, {\"entryId\": \"db-1\", \"scope\": \"dash\"}, {\"entryId\": \"rep-1\", \"scope\": \"report\"}, \"junk\", {\"scope\": \"dataset\"}]}"
+ },
+ {
+  "method": "POST",
+  "path": "/imp/rpc/getEntries",
+  "status": 200,
+  "content_type": "application/json",
+  "body": "{\"entries\": [{\"entryId\": \"conn-prod\", \"scope\": \"connection\", \"name\": \"ClickHouse main\"}, {\"entryId\": \"ds-1\", \"scope\": \"dataset\", \"name\": \"Заказы: «план/факт» №1 — ёж\"}, {\"entryId\": \"wz-1\", \"scope\": \"widget\", \"type\": \"metric_wizard_node\", \"name\": \"Выручка, ₽ (день)\"}, {\"entryId\": \"wz-2\", \"scope\": \"widget\", \"type\": \"graph_wizard_node\", \"name\": \"Выручка ₽ день\"}, {\"entryId\": \"db-1\", \"scope\": \"dash\", \"name\": \"Ⅻ Продажи ＡＢＣ straße İstanbul\"}]}"
+ },
+ {
+  "method": "POST",
+  "path": "/coll/rpc/getEntries",
+  "status": 200,
+  "content_type": "application/json",
+  "body": "{\"entries\": [{\"entryId\": \"conn-prod\", \"scope\": \"connection\", \"name\": \"ClickHouse main\"}, {\"entryId\": \"ds-1\", \"scope\": \"dataset\", \"name\": \"Заказы: «план/факт» №1 — ёж\"}, {\"entryId\": \"wz-1\", \"scope\": \"widget\", \"type\": \"metric_wizard_node\", \"name\": \"Выручка, ₽ (день)\"}, {\"entryId\": \"wz-2\", \"scope\": \"widget\", \"type\": \"graph_wizard_node\", \"name\": \"Выручка ₽ день\"}, {\"entryId\": \"db-1\", \"scope\": \"dash\", \"name\": \"Ⅻ Продажи ＡＢＣ straße İstanbul\"}]}"
+ },
+ {
+  "method": "POST",
+  "path": "/imp/rpc/getDataset",
+  "status": 200,
+  "content_type": "application/json",
+  "body": "{\"id\": \"ds-1\", \"revId\": \"r-ds\", \"updatedAt\": \"2026-01-01T00:00:00Z\", \"permissions\": {\"edit\": true}, \"Token\": \"zzz\", \"connectionId\": \"conn-prod\", \"name\": \"Orders\", \"fields\": [{\"guid\": \"f-amount\", \"title\": \"Сумма, ₽\", \"ref_field_ids\": [\"b\", \"a\"], \"precision\": 2, \"weight\": 1.5}, {\"guid\": \"f-day\", \"title\": \"День\", \"ref_field_ids\": [], \"hidden\": false, \"limit\": null}]}"
+ },
+ {
+  "method": "POST",
+  "path": "/coll/rpc/getDataset",
+  "status": 200,
+  "content_type": "application/json",
+  "body": "{\"id\": \"ds-1\", \"revId\": \"r-ds\", \"updatedAt\": \"2026-01-01T00:00:00Z\", \"permissions\": {\"edit\": true}, \"Token\": \"zzz\", \"connectionId\": \"conn-prod\", \"name\": \"Orders\", \"fields\": [{\"guid\": \"f-amount\", \"title\": \"Сумма, ₽\", \"ref_field_ids\": [\"b\", \"a\"], \"precision\": 2, \"weight\": 1.5}, {\"guid\": \"f-day\", \"title\": \"День\", \"ref_field_ids\": [], \"hidden\": false, \"limit\": null}]}"
+ },
+ {
+  "method": "POST",
+  "path": "/imp/rpc/getWizardChart",
+  "status": 200,
+  "content_type": "application/json",
+  "body": "{\"entry\": {\"entryId\": \"wz-1\", \"revId\": \"r-wz\", \"tenantId\": \"t\", \"data\": {\"datasetId\": \"ds-1\", \"visualization\": {\"id\": \"line\"}, \"colors\": []}, \"annotation\": null}}"
+ },
+ {
+  "method": "POST",
+  "path": "/coll/rpc/getWizardChart",
+  "status": 200,
+  "content_type": "application/json",
+  "body": "{\"entry\": {\"entryId\": \"wz-1\", \"revId\": \"r-wz\", \"tenantId\": \"t\", \"data\": {\"datasetId\": \"ds-1\", \"visualization\": {\"id\": \"line\"}, \"colors\": []}, \"annotation\": null}}"
+ },
+ {
+  "method": "POST",
+  "path": "/imp/rpc/getDashboard",
+  "status": 200,
+  "content_type": "application/json",
+  "body": "{\"dashboard\": {\"entryId\": \"db-1\", \"revId\": \"r-db\", \"data\": {\"schemeVersion\": 8, \"tabs\": [{\"id\": \"t1\", \"title\": \"Обзор\", \"items\": [{\"id\": \"i1\", \"data\": {\"chartId\": \"wz-1\"}}]}]}, \"meta\": {\"title\": \"Продажи 😀\"}, \"annotation\": {\"description\": \"Dashboard\"}, \"isFavorite\": false}}"
+ },
+ {
+  "method": "POST",
+  "path": "/coll/rpc/getDashboard",
+  "status": 200,
+  "content_type": "application/json",
+  "body": "{\"dashboard\": {\"entryId\": \"db-1\", \"revId\": \"r-db\", \"data\": {\"schemeVersion\": 8, \"tabs\": [{\"id\": \"t1\", \"title\": \"Обзор\", \"items\": [{\"id\": \"i1\", \"data\": {\"chartId\": \"wz-1\"}}]}]}, \"meta\": {\"title\": \"Продажи 😀\"}, \"annotation\": {\"description\": \"Dashboard\"}, \"isFavorite\": false}}"
+ },
+ {
+  "method": "POST",
+  "path": "/coll/rpc/getCollectionContent",
+  "status": 200,
+  "content_type": "application/json",
+  "body": "{\"items\": [{\"entity\": \"workbook\", \"workbookId\": \"wb-b\", \"title\": \" Продажи / Sales \"}, {\"entity\": \"workbook\", \"workbookId\": \"wb-a\", \"title\": \"Finance\"}, {\"entity\": \"workbook\", \"workbookId\": \"\", \"title\": \"no id\"}, {\"entity\": \"collection\", \"collectionId\": \"child\", \"title\": \"Operations\"}, {\"entity\": \"entry\", \"entryId\": \"ignored\", \"title\": \"Shared\"}, 7], \"nextPageToken\": null}"
+ },
+ {
+  "method": "POST",
+  "path": "/emb/rpc/createEmbeddingSecret",
+  "status": 200,
+  "content_type": "application/json",
+  "body": "{\"embeddingSecretId\": \"sec-1\", \"privateKey\": \"-----BEGIN PRIVATE KEY-----\\nключ\\n-----END PRIVATE KEY-----\\n\", \"extra\": 1}"
+ },
+ {
+  "method": "POST",
+  "path": "/emb/rpc/listEmbeddingSecrets",
+  "status": 200,
+  "content_type": "application/json",
+  "body": "[{\"title\": \"Ключ\", \"embeddingSecretId\": \"sec-1\", \"createdAt\": \"2026-01-01\"}, {\"embeddingSecretId\": \"sec-2\", \"title\": \"B\"}]"
+ },
+ {
+  "method": "POST",
+  "path": "/emb/rpc/createEmbed",
+  "status": 200,
+  "content_type": "application/json",
+  "body": "{\"embedId\": \"emb-1\", \"title\": \"Встраивание\", \"settings\": {\"enableExport\": true}, \"depsIds\": []}"
+ },
+ {
+  "method": "POST",
+  "path": "/emb/rpc/listEmbeds",
+  "status": 200,
+  "content_type": "application/json",
+  "body": "[{\"embedId\": \"emb-1\", \"ratio\": 0.1, \"n\": 1.0}]"
+ },
+ {
+  "method": "POST",
+  "path": "/emb/rpc/delete*",
+  "status": 200,
+  "content_type": "application/json",
+  "body": "{\"ok\": true, \"б\": \"а\"}"
+ },
+ {
+  "method": "POST",
+  "path": "/scalar/rpc/*",
+  "status": 200,
+  "content_type": "application/json",
+  "body": "42"
+ },
+ {
+  "method": "POST",
+  "path": "/upd/rpc/getDataset",
+  "status": 200,
+  "content_type": "application/json",
+  "body": "{\"dataset\": {\"datasetId\": \"pl-1\", \"revId\": \"r-pl\", \"name\": \"Plain\", \"big\": 12345678901234567890, \"ratio\": 1e+16, \"tiny\": 1e-07, \"neg\": -0.0}}"
+ },
+ {
+  "method": "POST",
+  "path": "/upd/rpc/updateDataset",
+  "status": 200,
+  "content_type": "application/json",
+  "body": "{\"dataset\": {\"datasetId\": \"pl-1\", \"revId\": \"r2\"}}"
+ }
+]

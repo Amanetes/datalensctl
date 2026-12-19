@@ -1,0 +1,5 @@
+apiVersion: datalensctl/v1alpha1
+kind: Workbook
+metadata: {name: plain, path: workbooks/plain}
+spec:
+  objects: [dataset.plain]

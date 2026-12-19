@@ -1,0 +1,4 @@
+/target
+.env
+.datalens-state/
+*.plan.json

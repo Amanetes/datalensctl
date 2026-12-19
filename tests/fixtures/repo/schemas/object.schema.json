@@ -1,0 +1,26 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["apiVersion", "kind", "metadata", "spec"],
+  "properties": {
+    "apiVersion": {"const": "datalensctl/v1alpha1"},
+    "kind": {
+      "enum": ["connection", "dataset", "wizard-chart", "ql-chart", "editor-chart", "dashboard"]
+    },
+    "metadata": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["logicalId", "title"],
+      "properties": {
+        "logicalId": {"type": "string", "pattern": "^[a-z][a-z0-9_-]*\\.[a-z0-9][a-z0-9_.-]*$"},
+        "title": {"type": "string", "minLength": 1}
+      }
+    },
+    "refs": {
+      "type": "object",
+      "additionalProperties": {"type": "string", "pattern": "^[a-z][a-z0-9_-]*\\.[a-z0-9][a-z0-9_.-]*$"}
+    },
+    "spec": {"type": "object"}
+  }
+}

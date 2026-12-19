@@ -1,0 +1,25 @@
+{
+  "apiVersion": "datalensctl/v1alpha1",
+  "kind": "wizard-chart",
+  "metadata": {
+    "logicalId": "chart.orders_by_day",
+    "title": "Orders by day"
+  },
+  "spec": {
+    "template": "datalens",
+    "annotation": {
+      "description": ""
+    },
+    "mode": "save",
+    "data": {
+      "datasetId": "dataset.orders",
+      "visualization": {
+        "id": "line"
+      },
+      "colors": []
+    }
+  },
+  "refs": {
+    "id:ds-1": "dataset.orders"
+  }
+}

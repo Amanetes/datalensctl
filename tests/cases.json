@@ -1,0 +1,864 @@
+{
+  "apply-fresh-with-delete": {
+    "args": [
+      "--root",
+      "fixtures/repo",
+      "apply",
+      "--env",
+      "fresh",
+      "--workbook-id",
+      "wb-1",
+      "--plan",
+      "fixtures/plans/delete.plan.json",
+      "--allow-delete",
+      "workbooks/sales"
+    ],
+    "env": {
+      "DL_CONN": "conn-prod",
+      "DL_TOKEN": "t",
+      "GIT_DIR": "/nonexistent"
+    },
+    "status": 0,
+    "stdout": "+ dataset.orders\n+ chart.orders_by_day\n+ chart.orders_editor\n+ chart.orders_ql\n+ dashboard.sales\n- dataset.gone\n",
+    "requests": "http POST http://dl.test/fresh/rpc/createDataset\ncontent-type: application/json\n\n{\"connectionId\":\"conn-prod\",\"name\":\"Orders\",\"fields\":[{\"guid\":\"f-amount\",\"title\":\"Сумма, ₽\",\"ref_field_ids\":[\"a\",\"b\"],\"precision\":2,\"weight\":1.5},{\"guid\":\"f-day\",\"title\":\"День\",\"ref_field_ids\":[],\"hidden\":false,\"limit\":null}],\"workbookId\":\"wb-1\"}\nhttp POST http://dl.test/fresh/rpc/getDataset\ncontent-type: application/json\n\n{\"datasetId\":\"ds-new\",\"workbookId\":\"wb-1\"}\nhttp POST http://dl.test/fresh/rpc/createWizardChart\ncontent-type: application/json\n\n{\"template\":\"datalens\",\"annotation\":{\"description\":\"\"},\"data\":{\"datasetId\":\"ds-new\",\"visualization\":{\"id\":\"line\"},\"colors\":[]},\"name\":\"Orders by day\",\"workbookId\":\"wb-1\"}\nhttp POST http://dl.test/fresh/rpc/getWizardChart\ncontent-type: application/json\n\n{\"chartId\":\"wz-new\",\"workbookId\":\"wb-1\"}\nhttp POST http://dl.test/fresh/rpc/createEditorChart\ncontent-type: application/json\n\n{\"entry\":{\"data\":{\"js\":\"module.exports = {};\\n\",\"params\":{\"n\":10}},\"meta\":null,\"annotation\":{\"description\":\"\"},\"type\":\"table_node\",\"version\":2,\"name\":\"Editor\",\"workbookId\":\"wb-1\"},\"mode\":\"save\"}\nhttp POST http://dl.test/fresh/rpc/getEditorChart\ncontent-type: application/json\n\n{\"chartId\":\"ed-new\",\"workbookId\":\"wb-1\"}\nhttp POST http://dl.test/fresh/rpc/createQLChart\ncontent-type: application/json\n\n{\"template\":\"ql\",\"annotation\":{\"description\":\"Запрос «по дням»\"},\"data\":{\"queryValue\":\"select toDate(created) as d, count() from orders group by d\",\"connectionRef\":\"conn-prod\"},\"name\":\"Заказы QL\",\"workbookId\":\"wb-1\"}\nhttp POST http://dl.test/fresh/rpc/getQLChart\ncontent-type: application/json\n\n{\"chartId\":\"ql-new\",\"workbookId\":\"wb-1\"}\nhttp POST http://dl.test/fresh/rpc/createDashboard\ncontent-type: application/json\n\n{\"entry\":{\"data\":{\"schemeVersion\":8,\"tabs\":[{\"id\":\"t1\",\"title\":\"Обзор\",\"items\":[{\"id\":\"i1\",\"data\":{\"chartId\":\"wz-new\"}}]}]},\"meta\":{\"title\":\"Продажи 😀\"},\"annotation\":{\"description\":\"Dashboard\"},\"name\":\"Продажи\",\"workbookId\":\"wb-1\"},\"mode\":\"save\"}\nhttp POST http://dl.test/fresh/rpc/getDashboard\ncontent-type: application/json\n\n{\"dashboardId\":\"db-new\",\"workbookId\":\"wb-1\"}\nhttp POST http://dl.test/fresh/rpc/getDataset\ncontent-type: application/json\n\n{\"datasetId\":\"ds-gone\",\"workbookId\":\"wb-1\"}\nhttp POST http://dl.test/fresh/rpc/deleteDataset\ncontent-type: application/json\n\n{\"datasetId\":\"ds-gone\"}\n",
+    "written": {
+      "fixtures/repo/.datalens-state/fresh.json": "{\n  \"objects\": {\n    \"chart.orders_by_day\": {\n      \"contentHash\": \"84b0831ed8be428a3e1c89b03d32547bfdb97936654819416ec30f139e6eddf6\",\n      \"kind\": \"wizard-chart\",\n      \"remoteId\": \"wz-new\",\n      \"revision\": \"v1\",\n      \"workbookId\": \"wb-1\"\n    },\n    \"chart.orders_editor\": {\n      \"contentHash\": \"227075c9ec0924aea5ba0badda40980ab60bccc525099c7821ea6577f4835b77\",\n      \"kind\": \"editor-chart\",\n      \"remoteId\": \"ed-new\",\n      \"revision\": \"v1\",\n      \"workbookId\": \"wb-1\"\n    },\n    \"chart.orders_ql\": {\n      \"contentHash\": \"b192ed018429011aa6b8f0d8483c5cb60ad9932aa6d2871dd947b3d4384d59b5\",\n      \"kind\": \"ql-chart\",\n      \"remoteId\": \"ql-new\",\n      \"revision\": \"v1\",\n      \"workbookId\": \"wb-1\"\n    },\n    \"dashboard.sales\": {\n      \"contentHash\": \"e7e07100585632346f2c791e2d2d6120614ff4b3e9935b09fc10e7a6544a309c\",\n      \"kind\": \"dashboard\",\n      \"remoteId\": \"db-new\",\n      \"revision\": \"v1\",\n      \"workbookId\": \"wb-1\"\n    },\n    \"dataset.orders\": {\n      \"contentHash\": \"83bf1992215a35f3644e1b2234361cd6ad8305607431cb03c23da5abfdc3a2f5\",\n      \"kind\": \"dataset\",\n      \"remoteId\": \"ds-new\",\n      \"revision\": \"v1\",\n      \"workbookId\": \"wb-1\"\n    }\n  },\n  \"serial\": 11,\n  \"version\": 1\n}\n"
+    }
+  },
+  "apply-noop": {
+    "args": [
+      "--root",
+      "fixtures/repo",
+      "apply",
+      "--env",
+      "upd",
+      "--workbook-id",
+      "wb-1",
+      "--plan",
+      "fixtures/plans/noop.plan.json",
+      "workbooks/plain"
+    ],
+    "env": {
+      "DL_CONN": "conn-prod",
+      "DL_TOKEN": "t",
+      "GIT_DIR": "/nonexistent"
+    },
+    "status": 0,
+    "stdout": "= dataset.plain\n",
+    "requests": "http POST http://dl.test/upd/rpc/getDataset\ncontent-type: application/json\n\n{\"datasetId\":\"pl-1\",\"workbookId\":\"wb-1\"}\n"
+  },
+  "apply-update": {
+    "args": [
+      "--root",
+      "fixtures/repo",
+      "apply",
+      "--env",
+      "upd",
+      "--workbook-id",
+      "wb-1",
+      "--plan",
+      "fixtures/plans/upd.plan.json",
+      "workbooks/plain"
+    ],
+    "env": {
+      "DL_CONN": "conn-prod",
+      "DL_TOKEN": "t",
+      "GIT_DIR": "/nonexistent"
+    },
+    "status": 0,
+    "stdout": "~ dataset.plain\n",
+    "requests": "http POST http://dl.test/upd/rpc/getDataset\ncontent-type: application/json\n\n{\"datasetId\":\"pl-1\",\"workbookId\":\"wb-1\"}\nhttp POST http://dl.test/upd/rpc/updateDataset\ncontent-type: application/json\n\n{\"name\":\"Plain\",\"big\":12345678901234567890,\"ratio\":1e+16,\"tiny\":1e-07,\"neg\":-0.0,\"datasetId\":\"pl-1\"}\nhttp POST http://dl.test/upd/rpc/getDataset\ncontent-type: application/json\n\n{\"datasetId\":\"pl-1\",\"workbookId\":\"wb-1\"}\n",
+    "written": {
+      "fixtures/repo/.datalens-state/upd.json": "{\n  \"objects\": {\n    \"dataset.plain\": {\n      \"contentHash\": \"d43412d3982f28685f5b1de4206f58582a8c89dd8f07151b93cfe45ecf502651\",\n      \"kind\": \"dataset\",\n      \"remoteId\": \"pl-1\",\n      \"revision\": \"r-pl\",\n      \"workbookId\": \"wb-1\"\n    }\n  },\n  \"serial\": 2,\n  \"version\": 1\n}\n"
+    }
+  },
+  "apply-update-stale": {
+    "args": [
+      "--root",
+      "fixtures/repo",
+      "apply",
+      "--env",
+      "upd",
+      "--workbook-id",
+      "wb-1",
+      "--plan",
+      "fixtures/plans/updold.plan.json",
+      "workbooks/plain"
+    ],
+    "env": {
+      "DL_CONN": "conn-prod",
+      "DL_TOKEN": "t",
+      "GIT_DIR": "/nonexistent"
+    },
+    "status": 1,
+    "stderr": "error: Remote revision changed after plan: dataset.plain\n",
+    "requests": "http POST http://dl.test/upd/rpc/getDataset\ncontent-type: application/json\n\n{\"datasetId\":\"pl-1\",\"workbookId\":\"wb-1\"}\n"
+  },
+  "apply-verify-failed": {
+    "args": [
+      "--root",
+      "fixtures/repo",
+      "apply",
+      "--env",
+      "vfail",
+      "--workbook-id",
+      "wb-1",
+      "--plan",
+      "fixtures/plans/vfail.plan.json",
+      "workbooks/sales"
+    ],
+    "env": {
+      "DL_CONN": "conn-prod",
+      "DL_TOKEN": "t",
+      "GIT_DIR": "/nonexistent"
+    },
+    "status": 1,
+    "stderr": "error: Read-after-write verification failed for dataset.orders; remote canonical state differs from desired state\n",
+    "requests": "http POST http://dl.test/vfail/rpc/createDataset\ncontent-type: application/json\n\n{\"connectionId\":\"conn-prod\",\"name\":\"Orders\",\"fields\":[{\"guid\":\"f-amount\",\"title\":\"Сумма, ₽\",\"ref_field_ids\":[\"a\",\"b\"],\"precision\":2,\"weight\":1.5},{\"guid\":\"f-day\",\"title\":\"День\",\"ref_field_ids\":[],\"hidden\":false,\"limit\":null}],\"workbookId\":\"wb-1\"}\nhttp POST http://dl.test/vfail/rpc/getDataset\ncontent-type: application/json\n\n{\"datasetId\":\"ds-new\",\"workbookId\":\"wb-1\"}\n",
+    "written": {
+      "fixtures/repo/.datalens-state/vfail.json": "{\n  \"objects\": {\n    \"dataset.orders\": {\n      \"contentHash\": null,\n      \"kind\": \"dataset\",\n      \"remoteId\": \"ds-new\",\n      \"revision\": \"c1\",\n      \"workbookId\": \"wb-1\"\n    }\n  },\n  \"serial\": 1,\n  \"version\": 1\n}\n"
+    }
+  },
+  "apply-other-commit": {
+    "args": [
+      "--root",
+      "fixtures/repo",
+      "apply",
+      "--env",
+      "fresh",
+      "--workbook-id",
+      "wb-1",
+      "--plan",
+      "fixtures/plans/othercommit.plan.json",
+      "workbooks/sales"
+    ],
+    "env": {
+      "DL_CONN": "conn-prod",
+      "DL_TOKEN": "t",
+      "GIT_DIR": "/nonexistent"
+    },
+    "status": 1,
+    "stderr": "error: Plan commit deadbeef differs from HEAD c0ffee\n"
+  },
+  "apply-other-hash": {
+    "args": [
+      "--root",
+      "fixtures/repo",
+      "apply",
+      "--env",
+      "fresh",
+      "--workbook-id",
+      "wb-1",
+      "--plan",
+      "fixtures/plans/otherhash.plan.json",
+      "workbooks/sales"
+    ],
+    "env": {
+      "DL_CONN": "conn-prod",
+      "DL_TOKEN": "t",
+      "GIT_DIR": "/nonexistent"
+    },
+    "status": 1,
+    "stderr": "error: Desired files changed after plan was created\n"
+  },
+  "apply-has-conflict": {
+    "args": [
+      "--root",
+      "fixtures/repo",
+      "apply",
+      "--env",
+      "fresh",
+      "--workbook-id",
+      "wb-1",
+      "--plan",
+      "fixtures/plans/conflict.plan.json",
+      "workbooks/sales"
+    ],
+    "env": {
+      "DL_CONN": "conn-prod",
+      "DL_TOKEN": "t",
+      "GIT_DIR": "/nonexistent"
+    },
+    "status": 1,
+    "stderr": "error: Plan contains conflicts\n"
+  },
+  "apply-delete-not-allowed": {
+    "args": [
+      "--root",
+      "fixtures/repo",
+      "apply",
+      "--env",
+      "fresh",
+      "--workbook-id",
+      "wb-1",
+      "--plan",
+      "fixtures/plans/delete.plan.json",
+      "workbooks/sales"
+    ],
+    "env": {
+      "DL_CONN": "conn-prod",
+      "DL_TOKEN": "t",
+      "GIT_DIR": "/nonexistent"
+    },
+    "status": 1,
+    "stderr": "error: Plan contains deletes; rerun with explicit --allow-delete\n"
+  },
+  "cli-missing-env": {
+    "args": [
+      "--root",
+      "fixtures/repo",
+      "plan",
+      "--workbook-id",
+      "wb"
+    ],
+    "status": 2,
+    "stderr": "error: the following required arguments were not provided:\n  --env <ENV>\n\nUsage: datalensctl plan --env <ENV> --workbook-id <WORKBOOK_ID> [SELECTION]\n\nFor more information, try '--help'.\n"
+  },
+  "cli-unknown-command": {
+    "args": [
+      "--root",
+      "fixtures/repo",
+      "explode"
+    ],
+    "status": 2,
+    "stderr": "error: unrecognized subcommand 'explode'\n\nUsage: datalensctl [OPTIONS] <COMMAND>\n\nFor more information, try '--help'.\n"
+  },
+  "config-env-missing": {
+    "args": [
+      "--root",
+      "fixtures/repo",
+      "plan",
+      "--env",
+      "nope",
+      "--workbook-id",
+      "wb-1"
+    ],
+    "env": {
+      "DL_CONN": "conn-prod",
+      "DL_TOKEN": "t",
+      "GIT_DIR": "/nonexistent"
+    },
+    "status": 1,
+    "stderr": "error: Configuration file not found: [CWD]/fixtures/repo/environments/nope.yml\n"
+  },
+  "config-no-org": {
+    "args": [
+      "--root",
+      "fixtures/repo",
+      "plan",
+      "--env",
+      "noorg",
+      "--workbook-id",
+      "wb-1"
+    ],
+    "env": {
+      "DL_CONN": "conn-prod",
+      "DL_TOKEN": "t",
+      "GIT_DIR": "/nonexistent"
+    },
+    "status": 1,
+    "stderr": "error: organizationId is required for environment noorg\n"
+  },
+  "config-binding-unset": {
+    "args": [
+      "--root",
+      "fixtures/repo",
+      "plan",
+      "--env",
+      "noop",
+      "--workbook-id",
+      "wb-1",
+      "workbooks/plain"
+    ],
+    "env": {
+      "DL_TOKEN": "t",
+      "GIT_DIR": "/nonexistent"
+    },
+    "status": 1,
+    "stderr": "error: Binding connection.clickhouse_main requires environment variable DL_CONN\n"
+  },
+  "config-token-unset": {
+    "args": [
+      "--root",
+      "fixtures/repo",
+      "plan",
+      "--env",
+      "mix",
+      "--workbook-id",
+      "wb-1"
+    ],
+    "env": {
+      "DL_CONN": "c",
+      "GIT_DIR": "/nonexistent"
+    },
+    "status": 1,
+    "stderr": "error: Environment variable DL_TOKEN is not set\n"
+  },
+  "config-var-set-custom-state": {
+    "args": [
+      "--root",
+      "fixtures/repo",
+      "plan",
+      "--env",
+      "orgenv",
+      "--workbook-id",
+      "wb-1",
+      "--out",
+      "o.json",
+      "workbooks/plain"
+    ],
+    "env": {
+      "DATALENS_IAM_TOKEN": "tt",
+      "DL_CONN": "conn-prod",
+      "DL_ORG": "org-9",
+      "DL_TOKEN": "t",
+      "GIT_DIR": "/nonexistent",
+      "HTTP_PROXY": "",
+      "http_proxy": ""
+    },
+    "status": 0,
+    "stdout": "DataLens plan: orgenv / workbook wb-1 @ c0ffee\n+ dataset.plain (dataset)\nSummary: create=1\nSaved plan to o.json\n",
+    "written": {
+      "o.json": "{\n  \"version\": 2,\n  \"environment\": \"orgenv\",\n  \"workbook_id\": \"wb-1\",\n  \"commit_sha\": \"c0ffee\",\n  \"created_at\": \"[TIME]\",\n  \"desired_hash\": \"caf2fc4198aea38e7b124e18493f3103d9112a12ddc5b9d394f84f4f199dcfe0\",\n  \"state_serial\": 0,\n  \"changes\": [\n    {\n      \"logical_id\": \"dataset.plain\",\n      \"kind\": \"dataset\",\n      \"action\": \"create\",\n      \"desired_hash\": \"d43412d3982f28685f5b1de4206f58582a8c89dd8f07151b93cfe45ecf502651\",\n      \"remote_id\": null,\n      \"remote_revision\": null,\n      \"reason\": null\n    }\n  ]\n}\n"
+    }
+  },
+  "config-s3-no-bucket": {
+    "args": [
+      "--root",
+      "fixtures/repo",
+      "drift",
+      "--env",
+      "s3nobucket",
+      "--workbook-id",
+      "wb-1"
+    ],
+    "env": {
+      "DATALENS_IAM_TOKEN": "tt",
+      "DL_CONN": "conn-prod",
+      "DL_TOKEN": "t",
+      "GIT_DIR": "/nonexistent"
+    },
+    "status": 1,
+    "stderr": "error: state.bucket is required for S3 backend\n"
+  },
+  "drift-mix": {
+    "args": [
+      "--root",
+      "fixtures/repo",
+      "drift",
+      "--env",
+      "mix",
+      "--workbook-id",
+      "wb-1",
+      "workbooks/sales"
+    ],
+    "env": {
+      "DL_CONN": "conn-prod",
+      "DL_TOKEN": "t",
+      "GIT_DIR": "/nonexistent"
+    },
+    "status": 2,
+    "stdout": "DataLens plan: mix / workbook wb-1 @ c0ffee\n= dataset.orders (dataset)\n= chart.orders_by_day (wizard-chart)\n! chart.orders_editor (editor-chart) — remote read failed: getEditorChart: HTTP 404, request unknown: Объект не найден\n! chart.orders_ql (ql-chart) — remote read failed: getQLChart: HTTP 404, request unknown: Объект не найден\n! dashboard.sales (dashboard) — remote read failed: getDashboard: HTTP 404, request unknown: Объект не найден\n- chart.gone (wizard-chart)\n- dataset.gone (dataset)\n- weird.gone (dashboard)\nSummary: no-op=2, delete=3, conflict=3\n",
+    "requests": "http POST http://dl.test/mix/rpc/getDataset\ncontent-type: application/json\n\n{\"datasetId\":\"ds-1\",\"workbookId\":\"wb-1\"}\nhttp POST http://dl.test/mix/rpc/getWizardChart\ncontent-type: application/json\n\n{\"chartId\":\"wz-1\",\"workbookId\":\"wb-1\"}\nhttp POST http://dl.test/mix/rpc/getEditorChart\ncontent-type: application/json\n\n{\"chartId\":\"ed-1\",\"workbookId\":\"wb-1\"}\nhttp POST http://dl.test/mix/rpc/getQLChart\ncontent-type: application/json\n\n{\"chartId\":\"ql-1\",\"workbookId\":\"wb-1\"}\nhttp POST http://dl.test/mix/rpc/getDashboard\ncontent-type: application/json\n\n{\"dashboardId\":\"db-1\",\"workbookId\":\"wb-1\"}\n"
+  },
+  "drift-noop": {
+    "args": [
+      "--root",
+      "fixtures/repo",
+      "drift",
+      "--env",
+      "noop",
+      "--workbook-id",
+      "wb-1",
+      "workbooks/plain"
+    ],
+    "env": {
+      "DL_CONN": "conn-prod",
+      "DL_TOKEN": "t",
+      "GIT_DIR": "/nonexistent"
+    },
+    "status": 0,
+    "stdout": "DataLens plan: noop / workbook wb-1 @ c0ffee\n= dataset.plain (dataset)\nSummary: no-op=1\n",
+    "requests": "http POST http://dl.test/noop/rpc/getDataset\ncontent-type: application/json\n\n{\"datasetId\":\"pl-1\",\"workbookId\":\"wb-1\"}\n"
+  },
+  "drift-retry-503": {
+    "args": [
+      "--root",
+      "fixtures/repo",
+      "drift",
+      "--env",
+      "retry",
+      "--workbook-id",
+      "wb-1",
+      "workbooks/plain"
+    ],
+    "env": {
+      "DL_CONN": "conn-prod",
+      "DL_TOKEN": "t",
+      "GIT_DIR": "/nonexistent"
+    },
+    "status": 2,
+    "stdout": "DataLens plan: retry / workbook wb-1 @ c0ffee\n! dataset.plain (dataset) — remote read failed: getDataset: HTTP 503, request unknown: ERR_LIMIT\nSummary: conflict=1\n",
+    "requests": "http POST http://dl.test/retry/rpc/getDataset\ncontent-type: application/json\n\n{\"datasetId\":\"pl-1\",\"workbookId\":\"wb-1\"}\nhttp POST http://dl.test/retry/rpc/getDataset\ncontent-type: application/json\n\n{\"datasetId\":\"pl-1\",\"workbookId\":\"wb-1\"}\nhttp POST http://dl.test/retry/rpc/getDataset\ncontent-type: application/json\n\n{\"datasetId\":\"pl-1\",\"workbookId\":\"wb-1\"}\nhttp POST http://dl.test/retry/rpc/getDataset\ncontent-type: application/json\n\n{\"datasetId\":\"pl-1\",\"workbookId\":\"wb-1\"}\n"
+  },
+  "embed-create": {
+    "args": [
+      "--root",
+      "fixtures/repo",
+      "embed",
+      "create",
+      "--env",
+      "emb",
+      "--title",
+      "Дашборд клиента",
+      "--embedding-secret-id",
+      "sec-1",
+      "--entry-id",
+      "db-1",
+      "--dependency-id",
+      "wz-1",
+      "--dependency-id",
+      "ds-1",
+      "--private-param",
+      "company_id",
+      "--unsigned-param",
+      "u",
+      "--params-mode",
+      "disable-all",
+      "--enable-export"
+    ],
+    "env": {
+      "DL_CONN": "conn-prod",
+      "DL_TOKEN": "t",
+      "GIT_DIR": "/nonexistent"
+    },
+    "status": 0,
+    "stdout": "{\n  \"depsIds\": [],\n  \"embedId\": \"emb-1\",\n  \"settings\": {\n    \"enableExport\": true\n  },\n  \"title\": \"Встраивание\"\n}\n",
+    "requests": "http POST http://dl.test/emb/rpc/createEmbed\ncontent-type: application/json\n\n{\"title\":\"Дашборд клиента\",\"embeddingSecretId\":\"sec-1\",\"entryId\":\"db-1\",\"depsIds\":[\"wz-1\",\"ds-1\"],\"unsignedParams\":[\"u\"],\"privateParams\":[\"company_id\"],\"publicParamsMode\":false,\"settings\":{\"enableExport\":true}}\n"
+  },
+  "embed-list": {
+    "args": [
+      "--root",
+      "fixtures/repo",
+      "embed",
+      "list",
+      "--env",
+      "emb",
+      "--entry-id",
+      "db-1"
+    ],
+    "env": {
+      "DL_CONN": "conn-prod",
+      "DL_TOKEN": "t",
+      "GIT_DIR": "/nonexistent"
+    },
+    "status": 0,
+    "stdout": "[\n  {\n    \"embedId\": \"emb-1\",\n    \"n\": 1.0,\n    \"ratio\": 0.1\n  }\n]\n",
+    "requests": "http POST http://dl.test/emb/rpc/listEmbeds\ncontent-type: application/json\n\n{\"entryId\":\"db-1\"}\n"
+  },
+  "embed-delete-refused": {
+    "args": [
+      "--root",
+      "fixtures/repo",
+      "embed",
+      "delete",
+      "--env",
+      "emb",
+      "--embed-id",
+      "emb-1"
+    ],
+    "env": {
+      "DL_CONN": "conn-prod",
+      "DL_TOKEN": "t",
+      "GIT_DIR": "/nonexistent"
+    },
+    "status": 1,
+    "stderr": "error: Refusing to delete an embedding without --yes\n"
+  },
+  "secret-create": {
+    "args": [
+      "--root",
+      "fixtures/repo",
+      "embedding-secret",
+      "create",
+      "--env",
+      "emb",
+      "--workbook-id",
+      "wb-1",
+      "--title",
+      "Прод",
+      "--out",
+      "keys/k.json"
+    ],
+    "env": {
+      "DL_CONN": "conn-prod",
+      "DL_TOKEN": "t",
+      "GIT_DIR": "/nonexistent"
+    },
+    "status": 0,
+    "stdout": "{\"embeddingSecretId\": \"sec-1\", \"privateKeyFile\": \"[CWD]/keys/k.json\"}\n",
+    "requests": "http POST http://dl.test/emb/rpc/createEmbeddingSecret\ncontent-type: application/json\n\n{\"title\":\"Прод\",\"workbookId\":\"wb-1\"}\n",
+    "written": {
+      "keys/k.json": "{\n  \"embeddingSecretId\": \"sec-1\",\n  \"privateKey\": \"-----BEGIN PRIVATE KEY-----\\nключ\\n-----END PRIVATE KEY-----\\n\",\n  \"title\": \"Прод\",\n  \"workbookId\": \"wb-1\"\n}\n"
+    }
+  },
+  "secret-create-exists": {
+    "args": [
+      "--root",
+      "fixtures/repo",
+      "embedding-secret",
+      "create",
+      "--env",
+      "emb",
+      "--workbook-id",
+      "wb-1",
+      "--title",
+      "T",
+      "--out",
+      "k.json"
+    ],
+    "env": {
+      "DL_CONN": "conn-prod",
+      "DL_TOKEN": "t",
+      "GIT_DIR": "/nonexistent"
+    },
+    "files": {
+      "k.json": "keep"
+    },
+    "status": 1,
+    "stderr": "error: Refusing to overwrite existing secret file: [CWD]/k.json\n"
+  },
+  "secret-delete": {
+    "args": [
+      "--root",
+      "fixtures/repo",
+      "embedding-secret",
+      "delete",
+      "--env",
+      "emb",
+      "--embedding-secret-id",
+      "sec-1",
+      "--yes"
+    ],
+    "env": {
+      "DL_CONN": "conn-prod",
+      "DL_TOKEN": "t",
+      "GIT_DIR": "/nonexistent"
+    },
+    "status": 0,
+    "stdout": "{\"ok\": true, \"б\": \"а\"}\n",
+    "requests": "http POST http://dl.test/emb/rpc/deleteEmbeddingSecret\ncontent-type: application/json\n\n{\"embeddingSecretId\":\"sec-1\"}\n"
+  },
+  "import-workbook": {
+    "args": [
+      "--root",
+      "fixtures/repo",
+      "import",
+      "--env",
+      "imp",
+      "--workbook-id",
+      "wb-1",
+      "--target",
+      "workbooks/imported/новый",
+      "--name",
+      "Импорт Продаж №1"
+    ],
+    "env": {
+      "DL_CONN": "conn-prod",
+      "DL_TOKEN": "t",
+      "GIT_DIR": "/nonexistent"
+    },
+    "status": 0,
+    "stdout": "Imported 4 objects\n",
+    "requests": "http POST http://dl.test/imp/rpc/getWorkbookEntries\ncontent-type: application/json\n\n{\"workbookId\":\"wb-1\",\"page\":0,\"pageSize\":200}\nhttp POST http://dl.test/imp/rpc/getEntries\ncontent-type: application/json\n\n{\"ids\":[\"conn-prod\",\"ds-1\",\"wz-1\",\"wz-2\",\"db-1\",\"rep-1\"],\"includeData\":false,\"includeLinks\":false,\"pageSize\":200}\nhttp POST http://dl.test/imp/rpc/getDataset\ncontent-type: application/json\n\n{\"datasetId\":\"ds-1\",\"workbookId\":\"wb-1\"}\nhttp POST http://dl.test/imp/rpc/getWizardChart\ncontent-type: application/json\n\n{\"chartId\":\"wz-1\",\"workbookId\":\"wb-1\"}\nhttp POST http://dl.test/imp/rpc/getWizardChart\ncontent-type: application/json\n\n{\"chartId\":\"wz-2\",\"workbookId\":\"wb-1\"}\nhttp POST http://dl.test/imp/rpc/getDashboard\ncontent-type: application/json\n\n{\"dashboardId\":\"db-1\",\"workbookId\":\"wb-1\"}\n",
+    "written": {
+      "fixtures/repo/.datalens-state/imp.json": "{\n  \"objects\": {\n    \"chart.vyruchka_den__wz_1\": {\n      \"contentHash\": \"edc90cf9be6b7c3a94c53fef3b057cdf9d7cbab61825e06f0c7600cd8ef18e84\",\n      \"kind\": \"wizard-chart\",\n      \"remoteId\": \"wz-1\",\n      \"revision\": \"r-wz\",\n      \"workbookId\": \"wb-1\"\n    },\n    \"chart.vyruchka_den__wz_2\": {\n      \"contentHash\": \"fa9bd08811d1b8e2905227fd66f8a20927b00c4e081f4d9da6af915aa9a9e10a\",\n      \"kind\": \"wizard-chart\",\n      \"remoteId\": \"wz-1\",\n      \"revision\": \"r-wz\",\n      \"workbookId\": \"wb-1\"\n    },\n    \"dashboard.xii_prodazhi_abc_stra_e_i_stanbul\": {\n      \"contentHash\": \"20a0e4586dcdc1e51444cfbbea8cef945cd5c1a67ebb33c1637e9656dde760bb\",\n      \"kind\": \"dashboard\",\n      \"remoteId\": \"db-1\",\n      \"revision\": \"r-db\",\n      \"workbookId\": \"wb-1\"\n    },\n    \"dataset.zakazy_plan_fakt_no1_yozh\": {\n      \"contentHash\": \"9be4a9d6bfe5b1dc2f24f8991843496c3f44dfb173a521296d365098b1886342\",\n      \"kind\": \"dataset\",\n      \"remoteId\": \"ds-1\",\n      \"revision\": \"r-ds\",\n      \"workbookId\": \"wb-1\"\n    }\n  },\n  \"serial\": 1,\n  \"version\": 1\n}\n",
+      "fixtures/repo/workbooks/imported/новый/charts/выручка_день__wz_1.json": "{\n  \"apiVersion\": \"datalensctl/v1alpha1\",\n  \"kind\": \"wizard-chart\",\n  \"metadata\": {\n    \"logicalId\": \"chart.vyruchka_den__wz_1\",\n    \"title\": \"Выручка, ₽ (день)\"\n  },\n  \"spec\": {\n    \"template\": \"datalens\",\n    \"annotation\": {\n      \"description\": \"\"\n    },\n    \"mode\": \"save\",\n    \"data\": {\n      \"colors\": [],\n      \"datasetId\": \"dataset.zakazy_plan_fakt_no1_yozh\",\n      \"visualization\": {\n        \"id\": \"line\"\n      }\n    }\n  },\n  \"refs\": {\n    \"id:ds-1\": \"dataset.zakazy_plan_fakt_no1_yozh\"\n  }\n}\n",
+      "fixtures/repo/workbooks/imported/новый/charts/выручка_день__wz_2.json": "{\n  \"apiVersion\": \"datalensctl/v1alpha1\",\n  \"kind\": \"wizard-chart\",\n  \"metadata\": {\n    \"logicalId\": \"chart.vyruchka_den__wz_2\",\n    \"title\": \"Выручка ₽ день\"\n  },\n  \"spec\": {\n    \"template\": \"datalens\",\n    \"annotation\": {\n      \"description\": \"\"\n    },\n    \"mode\": \"save\",\n    \"data\": {\n      \"colors\": [],\n      \"datasetId\": \"dataset.zakazy_plan_fakt_no1_yozh\",\n      \"visualization\": {\n        \"id\": \"line\"\n      }\n    }\n  },\n  \"refs\": {\n    \"id:ds-1\": \"dataset.zakazy_plan_fakt_no1_yozh\"\n  }\n}\n",
+      "fixtures/repo/workbooks/imported/новый/dashboards/xii_продажи_abc_straße_i_stanbul.json": "{\n  \"apiVersion\": \"datalensctl/v1alpha1\",\n  \"kind\": \"dashboard\",\n  \"metadata\": {\n    \"logicalId\": \"dashboard.xii_prodazhi_abc_stra_e_i_stanbul\",\n    \"title\": \"Ⅻ Продажи ＡＢＣ straße İstanbul\"\n  },\n  \"spec\": {\n    \"entry\": {\n      \"data\": {\n        \"schemeVersion\": 8,\n        \"tabs\": [\n          {\n            \"id\": \"t1\",\n            \"items\": [\n              {\n                \"data\": {\n                  \"chartId\": \"chart.vyruchka_den__wz_1\"\n                },\n                \"id\": \"i1\"\n              }\n            ],\n            \"title\": \"Обзор\"\n          }\n        ]\n      },\n      \"meta\": {\n        \"title\": \"Продажи 😀\"\n      },\n      \"annotation\": {\n        \"description\": \"Dashboard\"\n      }\n    },\n    \"mode\": \"save\"\n  },\n  \"refs\": {\n    \"id:wz-1\": \"chart.vyruchka_den__wz_1\"\n  }\n}\n",
+      "fixtures/repo/workbooks/imported/новый/datasets/заказы_план_факт_No1_ёж.json": "{\n  \"apiVersion\": \"datalensctl/v1alpha1\",\n  \"kind\": \"dataset\",\n  \"metadata\": {\n    \"logicalId\": \"dataset.zakazy_plan_fakt_no1_yozh\",\n    \"title\": \"Заказы: «план/факт» №1 — ёж\"\n  },\n  \"spec\": {\n    \"connectionId\": \"connection.clickhouse_main\",\n    \"fields\": [\n      {\n        \"guid\": \"f-amount\",\n        \"precision\": 2,\n        \"ref_field_ids\": [\n          \"a\",\n          \"b\"\n        ],\n        \"title\": \"Сумма, ₽\",\n        \"weight\": 1.5\n      },\n      {\n        \"guid\": \"f-day\",\n        \"hidden\": false,\n        \"limit\": null,\n        \"ref_field_ids\": [],\n        \"title\": \"День\"\n      }\n    ],\n    \"name\": \"Orders\"\n  }\n}\n",
+      "fixtures/repo/workbooks/imported/новый/manifest.yml": "apiVersion: datalensctl/v1alpha1\nkind: Workbook\nmetadata:\n  name: import_prodazh_no1\n  path: workbooks/imported/новый\nspec:\n  objects:\n  - dataset.zakazy_plan_fakt_no1_yozh\n  - chart.vyruchka_den__wz_1\n  - chart.vyruchka_den__wz_2\n  - dashboard.xii_prodazhi_abc_stra_e_i_stanbul\n  externalBindings:\n  - connection.clickhouse_main\n"
+    }
+  },
+  "import-collection": {
+    "args": [
+      "--root",
+      "fixtures/repo",
+      "import-collection",
+      "--env",
+      "coll",
+      "--collection-id",
+      "root",
+      "--target",
+      "workbooks/coll"
+    ],
+    "env": {
+      "DL_CONN": "conn-prod",
+      "DL_TOKEN": "t",
+      "GIT_DIR": "/nonexistent"
+    },
+    "status": 0,
+    "stdout": "Imported Finance (wb-a): 4 objects -> [CWD]/fixtures/repo/workbooks/coll/finance\nImported Продажи / Sales (wb-b): 4 objects -> [CWD]/fixtures/repo/workbooks/coll/продажи_sales\nImported 2 workbooks, 8 objects\n",
+    "requests": "http POST http://dl.test/coll/rpc/getCollectionContent\ncontent-type: application/json\n\n{\"collectionId\":\"root\",\"mode\":\"all\",\"pageSize\":200,\"orderField\":\"title\",\"orderDirection\":\"asc\"}\nhttp POST http://dl.test/coll/rpc/getWorkbookEntries\ncontent-type: application/json\n\n{\"workbookId\":\"wb-a\",\"page\":0,\"pageSize\":200}\nhttp POST http://dl.test/coll/rpc/getEntries\ncontent-type: application/json\n\n{\"ids\":[\"conn-prod\",\"ds-1\",\"wz-1\",\"wz-2\",\"db-1\",\"rep-1\"],\"includeData\":false,\"includeLinks\":false,\"pageSize\":200}\nhttp POST http://dl.test/coll/rpc/getDataset\ncontent-type: application/json\n\n{\"datasetId\":\"ds-1\",\"workbookId\":\"wb-a\"}\nhttp POST http://dl.test/coll/rpc/getWizardChart\ncontent-type: application/json\n\n{\"chartId\":\"wz-1\",\"workbookId\":\"wb-a\"}\nhttp POST http://dl.test/coll/rpc/getWizardChart\ncontent-type: application/json\n\n{\"chartId\":\"wz-2\",\"workbookId\":\"wb-a\"}\nhttp POST http://dl.test/coll/rpc/getDashboard\ncontent-type: application/json\n\n{\"dashboardId\":\"db-1\",\"workbookId\":\"wb-a\"}\nhttp POST http://dl.test/coll/rpc/getWorkbookEntries\ncontent-type: application/json\n\n{\"workbookId\":\"wb-b\",\"page\":0,\"pageSize\":200}\nhttp POST http://dl.test/coll/rpc/getEntries\ncontent-type: application/json\n\n{\"ids\":[\"conn-prod\",\"ds-1\",\"wz-1\",\"wz-2\",\"db-1\",\"rep-1\"],\"includeData\":false,\"includeLinks\":false,\"pageSize\":200}\nhttp POST http://dl.test/coll/rpc/getDataset\ncontent-type: application/json\n\n{\"datasetId\":\"ds-1\",\"workbookId\":\"wb-b\"}\nhttp POST http://dl.test/coll/rpc/getWizardChart\ncontent-type: application/json\n\n{\"chartId\":\"wz-1\",\"workbookId\":\"wb-b\"}\nhttp POST http://dl.test/coll/rpc/getWizardChart\ncontent-type: application/json\n\n{\"chartId\":\"wz-2\",\"workbookId\":\"wb-b\"}\nhttp POST http://dl.test/coll/rpc/getDashboard\ncontent-type: application/json\n\n{\"dashboardId\":\"db-1\",\"workbookId\":\"wb-b\"}\n",
+    "written": {
+      "fixtures/repo/.datalens-state/coll.json": "{\n  \"objects\": {\n    \"chart.finance__vyruchka_den__wz_1\": {\n      \"contentHash\": \"fe0083ac68ef30f6d54adc05cfa24231722fdec7962dc46d232cf418065db00e\",\n      \"kind\": \"wizard-chart\",\n      \"remoteId\": \"wz-1\",\n      \"revision\": \"r-wz\",\n      \"workbookId\": \"wb-a\"\n    },\n    \"chart.finance__vyruchka_den__wz_2\": {\n      \"contentHash\": \"33bde912edee96a3ec029bb05720a705e3e9b88b39948d071a2be30fbed5311a\",\n      \"kind\": \"wizard-chart\",\n      \"remoteId\": \"wz-1\",\n      \"revision\": \"r-wz\",\n      \"workbookId\": \"wb-a\"\n    },\n    \"chart.prodazhi_sales__vyruchka_den__wz_1\": {\n      \"contentHash\": \"74e080b947b45e0339e8a0b924114f1769ee2e39a3b17bd369b09eeb2682f4fe\",\n      \"kind\": \"wizard-chart\",\n      \"remoteId\": \"wz-1\",\n      \"revision\": \"r-wz\",\n      \"workbookId\": \"wb-b\"\n    },\n    \"chart.prodazhi_sales__vyruchka_den__wz_2\": {\n      \"contentHash\": \"72a3f58e704b716369bb241c63da44ef0ce8cb04f8383cfe2cf43833d3eac014\",\n      \"kind\": \"wizard-chart\",\n      \"remoteId\": \"wz-1\",\n      \"revision\": \"r-wz\",\n      \"workbookId\": \"wb-b\"\n    },\n    \"dashboard.finance__xii_prodazhi_abc_stra_e_i_stanbul\": {\n      \"contentHash\": \"9814065418b583973de8edef1bdab3c94a7752cb46ca27da6f0d11ac1fea33cc\",\n      \"kind\": \"dashboard\",\n      \"remoteId\": \"db-1\",\n      \"revision\": \"r-db\",\n      \"workbookId\": \"wb-a\"\n    },\n    \"dashboard.prodazhi_sales__xii_prodazhi_abc_stra_e_i_stanbul\": {\n      \"contentHash\": \"c2f689fc33fa17a78133945d723a678fdf25481a8883d103f195f6d908f975d9\",\n      \"kind\": \"dashboard\",\n      \"remoteId\": \"db-1\",\n      \"revision\": \"r-db\",\n      \"workbookId\": \"wb-b\"\n    },\n    \"dataset.finance__zakazy_plan_fakt_no1_yozh\": {\n      \"contentHash\": \"e0e48ba8ebd0b225cd1811c4211dc31de91c18a978c720d794dad452d12d4c95\",\n      \"kind\": \"dataset\",\n      \"remoteId\": \"ds-1\",\n      \"revision\": \"r-ds\",\n      \"workbookId\": \"wb-a\"\n    },\n    \"dataset.prodazhi_sales__zakazy_plan_fakt_no1_yozh\": {\n      \"contentHash\": \"29c13cb99ec57ea1dd8d23a023d978d75b9817216431e38028103251f91e1639\",\n      \"kind\": \"dataset\",\n      \"remoteId\": \"ds-1\",\n      \"revision\": \"r-ds\",\n      \"workbookId\": \"wb-b\"\n    }\n  },\n  \"serial\": 2,\n  \"version\": 1\n}\n",
+      "fixtures/repo/workbooks/coll/finance/charts/выручка_день__wz_1.json": "{\n  \"apiVersion\": \"datalensctl/v1alpha1\",\n  \"kind\": \"wizard-chart\",\n  \"metadata\": {\n    \"logicalId\": \"chart.finance__vyruchka_den__wz_1\",\n    \"title\": \"Выручка, ₽ (день)\"\n  },\n  \"spec\": {\n    \"template\": \"datalens\",\n    \"annotation\": {\n      \"description\": \"\"\n    },\n    \"mode\": \"save\",\n    \"data\": {\n      \"colors\": [],\n      \"datasetId\": \"dataset.finance__zakazy_plan_fakt_no1_yozh\",\n      \"visualization\": {\n        \"id\": \"line\"\n      }\n    }\n  },\n  \"refs\": {\n    \"id:ds-1\": \"dataset.finance__zakazy_plan_fakt_no1_yozh\"\n  }\n}\n",
+      "fixtures/repo/workbooks/coll/finance/charts/выручка_день__wz_2.json": "{\n  \"apiVersion\": \"datalensctl/v1alpha1\",\n  \"kind\": \"wizard-chart\",\n  \"metadata\": {\n    \"logicalId\": \"chart.finance__vyruchka_den__wz_2\",\n    \"title\": \"Выручка ₽ день\"\n  },\n  \"spec\": {\n    \"template\": \"datalens\",\n    \"annotation\": {\n      \"description\": \"\"\n    },\n    \"mode\": \"save\",\n    \"data\": {\n      \"colors\": [],\n      \"datasetId\": \"dataset.finance__zakazy_plan_fakt_no1_yozh\",\n      \"visualization\": {\n        \"id\": \"line\"\n      }\n    }\n  },\n  \"refs\": {\n    \"id:ds-1\": \"dataset.finance__zakazy_plan_fakt_no1_yozh\"\n  }\n}\n",
+      "fixtures/repo/workbooks/coll/finance/dashboards/xii_продажи_abc_straße_i_stanbul.json": "{\n  \"apiVersion\": \"datalensctl/v1alpha1\",\n  \"kind\": \"dashboard\",\n  \"metadata\": {\n    \"logicalId\": \"dashboard.finance__xii_prodazhi_abc_stra_e_i_stanbul\",\n    \"title\": \"Ⅻ Продажи ＡＢＣ straße İstanbul\"\n  },\n  \"spec\": {\n    \"entry\": {\n      \"data\": {\n        \"schemeVersion\": 8,\n        \"tabs\": [\n          {\n            \"id\": \"t1\",\n            \"items\": [\n              {\n                \"data\": {\n                  \"chartId\": \"chart.finance__vyruchka_den__wz_1\"\n                },\n                \"id\": \"i1\"\n              }\n            ],\n            \"title\": \"Обзор\"\n          }\n        ]\n      },\n      \"meta\": {\n        \"title\": \"Продажи 😀\"\n      },\n      \"annotation\": {\n        \"description\": \"Dashboard\"\n      }\n    },\n    \"mode\": \"save\"\n  },\n  \"refs\": {\n    \"id:wz-1\": \"chart.finance__vyruchka_den__wz_1\"\n  }\n}\n",
+      "fixtures/repo/workbooks/coll/finance/datasets/заказы_план_факт_No1_ёж.json": "{\n  \"apiVersion\": \"datalensctl/v1alpha1\",\n  \"kind\": \"dataset\",\n  \"metadata\": {\n    \"logicalId\": \"dataset.finance__zakazy_plan_fakt_no1_yozh\",\n    \"title\": \"Заказы: «план/факт» №1 — ёж\"\n  },\n  \"spec\": {\n    \"connectionId\": \"connection.clickhouse_main\",\n    \"fields\": [\n      {\n        \"guid\": \"f-amount\",\n        \"precision\": 2,\n        \"ref_field_ids\": [\n          \"a\",\n          \"b\"\n        ],\n        \"title\": \"Сумма, ₽\",\n        \"weight\": 1.5\n      },\n      {\n        \"guid\": \"f-day\",\n        \"hidden\": false,\n        \"limit\": null,\n        \"ref_field_ids\": [],\n        \"title\": \"День\"\n      }\n    ],\n    \"name\": \"Orders\"\n  }\n}\n",
+      "fixtures/repo/workbooks/coll/finance/manifest.yml": "apiVersion: datalensctl/v1alpha1\nkind: Workbook\nmetadata:\n  name: finance\n  path: workbooks/coll/finance\nspec:\n  objects:\n  - dataset.finance__zakazy_plan_fakt_no1_yozh\n  - chart.finance__vyruchka_den__wz_1\n  - chart.finance__vyruchka_den__wz_2\n  - dashboard.finance__xii_prodazhi_abc_stra_e_i_stanbul\n  externalBindings:\n  - connection.clickhouse_main\n",
+      "fixtures/repo/workbooks/coll/продажи_sales/charts/выручка_день__wz_1.json": "{\n  \"apiVersion\": \"datalensctl/v1alpha1\",\n  \"kind\": \"wizard-chart\",\n  \"metadata\": {\n    \"logicalId\": \"chart.prodazhi_sales__vyruchka_den__wz_1\",\n    \"title\": \"Выручка, ₽ (день)\"\n  },\n  \"spec\": {\n    \"template\": \"datalens\",\n    \"annotation\": {\n      \"description\": \"\"\n    },\n    \"mode\": \"save\",\n    \"data\": {\n      \"colors\": [],\n      \"datasetId\": \"dataset.prodazhi_sales__zakazy_plan_fakt_no1_yozh\",\n      \"visualization\": {\n        \"id\": \"line\"\n      }\n    }\n  },\n  \"refs\": {\n    \"id:ds-1\": \"dataset.prodazhi_sales__zakazy_plan_fakt_no1_yozh\"\n  }\n}\n",
+      "fixtures/repo/workbooks/coll/продажи_sales/charts/выручка_день__wz_2.json": "{\n  \"apiVersion\": \"datalensctl/v1alpha1\",\n  \"kind\": \"wizard-chart\",\n  \"metadata\": {\n    \"logicalId\": \"chart.prodazhi_sales__vyruchka_den__wz_2\",\n    \"title\": \"Выручка ₽ день\"\n  },\n  \"spec\": {\n    \"template\": \"datalens\",\n    \"annotation\": {\n      \"description\": \"\"\n    },\n    \"mode\": \"save\",\n    \"data\": {\n      \"colors\": [],\n      \"datasetId\": \"dataset.prodazhi_sales__zakazy_plan_fakt_no1_yozh\",\n      \"visualization\": {\n        \"id\": \"line\"\n      }\n    }\n  },\n  \"refs\": {\n    \"id:ds-1\": \"dataset.prodazhi_sales__zakazy_plan_fakt_no1_yozh\"\n  }\n}\n",
+      "fixtures/repo/workbooks/coll/продажи_sales/dashboards/xii_продажи_abc_straße_i_stanbul.json": "{\n  \"apiVersion\": \"datalensctl/v1alpha1\",\n  \"kind\": \"dashboard\",\n  \"metadata\": {\n    \"logicalId\": \"dashboard.prodazhi_sales__xii_prodazhi_abc_stra_e_i_stanbul\",\n    \"title\": \"Ⅻ Продажи ＡＢＣ straße İstanbul\"\n  },\n  \"spec\": {\n    \"entry\": {\n      \"data\": {\n        \"schemeVersion\": 8,\n        \"tabs\": [\n          {\n            \"id\": \"t1\",\n            \"items\": [\n              {\n                \"data\": {\n                  \"chartId\": \"chart.prodazhi_sales__vyruchka_den__wz_1\"\n                },\n                \"id\": \"i1\"\n              }\n            ],\n            \"title\": \"Обзор\"\n          }\n        ]\n      },\n      \"meta\": {\n        \"title\": \"Продажи 😀\"\n      },\n      \"annotation\": {\n        \"description\": \"Dashboard\"\n      }\n    },\n    \"mode\": \"save\"\n  },\n  \"refs\": {\n    \"id:wz-1\": \"chart.prodazhi_sales__vyruchka_den__wz_1\"\n  }\n}\n",
+      "fixtures/repo/workbooks/coll/продажи_sales/datasets/заказы_план_факт_No1_ёж.json": "{\n  \"apiVersion\": \"datalensctl/v1alpha1\",\n  \"kind\": \"dataset\",\n  \"metadata\": {\n    \"logicalId\": \"dataset.prodazhi_sales__zakazy_plan_fakt_no1_yozh\",\n    \"title\": \"Заказы: «план/факт» №1 — ёж\"\n  },\n  \"spec\": {\n    \"connectionId\": \"connection.clickhouse_main\",\n    \"fields\": [\n      {\n        \"guid\": \"f-amount\",\n        \"precision\": 2,\n        \"ref_field_ids\": [\n          \"a\",\n          \"b\"\n        ],\n        \"title\": \"Сумма, ₽\",\n        \"weight\": 1.5\n      },\n      {\n        \"guid\": \"f-day\",\n        \"hidden\": false,\n        \"limit\": null,\n        \"ref_field_ids\": [],\n        \"title\": \"День\"\n      }\n    ],\n    \"name\": \"Orders\"\n  }\n}\n",
+      "fixtures/repo/workbooks/coll/продажи_sales/manifest.yml": "apiVersion: datalensctl/v1alpha1\nkind: Workbook\nmetadata:\n  name: prodazhi_sales\n  path: workbooks/coll/продажи_sales\nspec:\n  objects:\n  - dataset.prodazhi_sales__zakazy_plan_fakt_no1_yozh\n  - chart.prodazhi_sales__vyruchka_den__wz_1\n  - chart.prodazhi_sales__vyruchka_den__wz_2\n  - dashboard.prodazhi_sales__xii_prodazhi_abc_stra_e_i_stanbul\n  externalBindings:\n  - connection.clickhouse_main\n"
+    }
+  },
+  "import-collection-recursive-cycle": {
+    "args": [
+      "--root",
+      "fixtures/repo",
+      "import-collection",
+      "--env",
+      "coll",
+      "--collection-id",
+      "root",
+      "--target",
+      "workbooks/coll",
+      "--recursive"
+    ],
+    "env": {
+      "DL_CONN": "conn-prod",
+      "DL_TOKEN": "t",
+      "GIT_DIR": "/nonexistent"
+    },
+    "status": 1,
+    "stderr": "error: Collection cycle detected at child\n",
+    "requests": "http POST http://dl.test/coll/rpc/getCollectionContent\ncontent-type: application/json\n\n{\"collectionId\":\"root\",\"mode\":\"all\",\"pageSize\":200,\"orderField\":\"title\",\"orderDirection\":\"asc\"}\nhttp POST http://dl.test/coll/rpc/getCollectionContent\ncontent-type: application/json\n\n{\"collectionId\":\"child\",\"mode\":\"all\",\"pageSize\":200,\"orderField\":\"title\",\"orderDirection\":\"asc\"}\n"
+  },
+  "plan-mix": {
+    "args": [
+      "--root",
+      "fixtures/repo",
+      "plan",
+      "--env",
+      "mix",
+      "--workbook-id",
+      "wb-1",
+      "--out",
+      "out/mix.plan.json",
+      "--report",
+      "out/report.txt",
+      "workbooks/sales"
+    ],
+    "env": {
+      "DL_CONN": "conn-prod",
+      "DL_TOKEN": "t",
+      "GIT_DIR": "/nonexistent"
+    },
+    "status": 2,
+    "stdout": "DataLens plan: mix / workbook wb-1 @ c0ffee\n= dataset.orders (dataset)\n= chart.orders_by_day (wizard-chart)\n! chart.orders_editor (editor-chart) — remote read failed: getEditorChart: HTTP 404, request unknown: Объект не найден\n! chart.orders_ql (ql-chart) — remote read failed: getQLChart: HTTP 404, request unknown: Объект не найден\n! dashboard.sales (dashboard) — remote read failed: getDashboard: HTTP 404, request unknown: Объект не найден\n- chart.gone (wizard-chart)\n- dataset.gone (dataset)\n- weird.gone (dashboard)\nSummary: no-op=2, delete=3, conflict=3\nSaved plan to out/mix.plan.json\n",
+    "requests": "http POST http://dl.test/mix/rpc/getDataset\ncontent-type: application/json\n\n{\"datasetId\":\"ds-1\",\"workbookId\":\"wb-1\"}\nhttp POST http://dl.test/mix/rpc/getWizardChart\ncontent-type: application/json\n\n{\"chartId\":\"wz-1\",\"workbookId\":\"wb-1\"}\nhttp POST http://dl.test/mix/rpc/getEditorChart\ncontent-type: application/json\n\n{\"chartId\":\"ed-1\",\"workbookId\":\"wb-1\"}\nhttp POST http://dl.test/mix/rpc/getQLChart\ncontent-type: application/json\n\n{\"chartId\":\"ql-1\",\"workbookId\":\"wb-1\"}\nhttp POST http://dl.test/mix/rpc/getDashboard\ncontent-type: application/json\n\n{\"dashboardId\":\"db-1\",\"workbookId\":\"wb-1\"}\n",
+    "written": {
+      "out/mix.plan.json": "{\n  \"version\": 2,\n  \"environment\": \"mix\",\n  \"workbook_id\": \"wb-1\",\n  \"commit_sha\": \"c0ffee\",\n  \"created_at\": \"[TIME]\",\n  \"desired_hash\": \"b279e1dde05a5b3df710cc574c23f2d8034a63bcfd414600dcc4a4a87916bc83\",\n  \"state_serial\": 3,\n  \"changes\": [\n    {\n      \"logical_id\": \"dataset.orders\",\n      \"kind\": \"dataset\",\n      \"action\": \"no-op\",\n      \"desired_hash\": \"83bf1992215a35f3644e1b2234361cd6ad8305607431cb03c23da5abfdc3a2f5\",\n      \"remote_id\": \"ds-1\",\n      \"remote_revision\": \"r-ds\",\n      \"reason\": null\n    },\n    {\n      \"logical_id\": \"chart.orders_by_day\",\n      \"kind\": \"wizard-chart\",\n      \"action\": \"no-op\",\n      \"desired_hash\": \"84b0831ed8be428a3e1c89b03d32547bfdb97936654819416ec30f139e6eddf6\",\n      \"remote_id\": \"wz-1\",\n      \"remote_revision\": \"r-wz\",\n      \"reason\": null\n    },\n    {\n      \"logical_id\": \"chart.orders_editor\",\n      \"kind\": \"editor-chart\",\n      \"action\": \"conflict\",\n      \"desired_hash\": \"227075c9ec0924aea5ba0badda40980ab60bccc525099c7821ea6577f4835b77\",\n      \"remote_id\": \"ed-1\",\n      \"remote_revision\": \"r-ed\",\n      \"reason\": \"remote read failed: getEditorChart: HTTP 404, request unknown: Объект не найден\"\n    },\n    {\n      \"logical_id\": \"chart.orders_ql\",\n      \"kind\": \"ql-chart\",\n      \"action\": \"conflict\",\n      \"desired_hash\": \"b192ed018429011aa6b8f0d8483c5cb60ad9932aa6d2871dd947b3d4384d59b5\",\n      \"remote_id\": \"ql-1\",\n      \"remote_revision\": \"r-ql\",\n      \"reason\": \"remote read failed: getQLChart: HTTP 404, request unknown: Объект не найден\"\n    },\n    {\n      \"logical_id\": \"dashboard.sales\",\n      \"kind\": \"dashboard\",\n      \"action\": \"conflict\",\n      \"desired_hash\": \"e7e07100585632346f2c791e2d2d6120614ff4b3e9935b09fc10e7a6544a309c\",\n      \"remote_id\": \"db-1\",\n      \"remote_revision\": \"r-db\",\n      \"reason\": \"remote read failed: getDashboard: HTTP 404, request unknown: Объект не найден\"\n    },\n    {\n      \"logical_id\": \"chart.gone\",\n      \"kind\": \"wizard-chart\",\n      \"action\": \"delete\",\n      \"desired_hash\": null,\n      \"remote_id\": \"wz-gone\",\n      \"remote_revision\": null,\n      \"reason\": null\n    },\n    {\n      \"logical_id\": \"dataset.gone\",\n      \"kind\": \"dataset\",\n      \"action\": \"delete\",\n      \"desired_hash\": null,\n      \"remote_id\": \"ds-gone\",\n      \"remote_revision\": \"r-gone\",\n      \"reason\": null\n    },\n    {\n      \"logical_id\": \"weird.gone\",\n      \"kind\": \"dashboard\",\n      \"action\": \"delete\",\n      \"desired_hash\": null,\n      \"remote_id\": \"x-gone\",\n      \"remote_revision\": \"r-x\",\n      \"reason\": null\n    }\n  ]\n}\n",
+      "out/report.txt": "DataLens plan: mix / workbook wb-1 @ c0ffee\n= dataset.orders (dataset)\n= chart.orders_by_day (wizard-chart)\n! chart.orders_editor (editor-chart) — remote read failed: getEditorChart: HTTP 404, request unknown: Объект не найден\n! chart.orders_ql (ql-chart) — remote read failed: getQLChart: HTTP 404, request unknown: Объект не найден\n! dashboard.sales (dashboard) — remote read failed: getDashboard: HTTP 404, request unknown: Объект не найден\n- chart.gone (wizard-chart)\n- dataset.gone (dataset)\n- weird.gone (dashboard)\nSummary: no-op=2, delete=3, conflict=3\n"
+    }
+  },
+  "plan-conflict": {
+    "args": [
+      "--root",
+      "fixtures/repo",
+      "plan",
+      "--env",
+      "conflict",
+      "--workbook-id",
+      "wb-1",
+      "--out",
+      "p.json",
+      "workbooks/sales"
+    ],
+    "env": {
+      "DL_CONN": "conn-prod",
+      "DL_TOKEN": "t",
+      "GIT_DIR": "/nonexistent"
+    },
+    "status": 2,
+    "stdout": "DataLens plan: conflict / workbook wb-1 @ c0ffee\n! dataset.orders (dataset) — remote revision differs from state\n= chart.orders_by_day (wizard-chart)\n! chart.orders_editor (editor-chart) — remote revision differs from state\n= chart.orders_ql (ql-chart)\n= dashboard.sales (dashboard)\n- chart.gone (wizard-chart)\n- dataset.gone (dataset)\n- weird.gone (dashboard)\nSummary: no-op=3, delete=3, conflict=2\nSaved plan to p.json\n",
+    "requests": "http POST http://dl.test/conflict/rpc/getDataset\ncontent-type: application/json\n\n{\"datasetId\":\"ds-1\",\"workbookId\":\"wb-1\"}\nhttp POST http://dl.test/conflict/rpc/getWizardChart\ncontent-type: application/json\n\n{\"chartId\":\"wz-1\",\"workbookId\":\"wb-1\"}\nhttp POST http://dl.test/conflict/rpc/getEditorChart\ncontent-type: application/json\n\n{\"chartId\":\"ed-1\",\"workbookId\":\"wb-1\"}\nhttp POST http://dl.test/conflict/rpc/getQLChart\ncontent-type: application/json\n\n{\"chartId\":\"ql-1\",\"workbookId\":\"wb-1\"}\nhttp POST http://dl.test/conflict/rpc/getDashboard\ncontent-type: application/json\n\n{\"dashboardId\":\"db-1\",\"workbookId\":\"wb-1\"}\n",
+    "written": {
+      "p.json": "{\n  \"version\": 2,\n  \"environment\": \"conflict\",\n  \"workbook_id\": \"wb-1\",\n  \"commit_sha\": \"c0ffee\",\n  \"created_at\": \"[TIME]\",\n  \"desired_hash\": \"b279e1dde05a5b3df710cc574c23f2d8034a63bcfd414600dcc4a4a87916bc83\",\n  \"state_serial\": 3,\n  \"changes\": [\n    {\n      \"logical_id\": \"dataset.orders\",\n      \"kind\": \"dataset\",\n      \"action\": \"conflict\",\n      \"desired_hash\": \"83bf1992215a35f3644e1b2234361cd6ad8305607431cb03c23da5abfdc3a2f5\",\n      \"remote_id\": \"ds-1\",\n      \"remote_revision\": \"r-ds\",\n      \"reason\": \"remote revision differs from state\"\n    },\n    {\n      \"logical_id\": \"chart.orders_by_day\",\n      \"kind\": \"wizard-chart\",\n      \"action\": \"no-op\",\n      \"desired_hash\": \"84b0831ed8be428a3e1c89b03d32547bfdb97936654819416ec30f139e6eddf6\",\n      \"remote_id\": \"wz-1\",\n      \"remote_revision\": \"r-wz\",\n      \"reason\": null\n    },\n    {\n      \"logical_id\": \"chart.orders_editor\",\n      \"kind\": \"editor-chart\",\n      \"action\": \"conflict\",\n      \"desired_hash\": \"227075c9ec0924aea5ba0badda40980ab60bccc525099c7821ea6577f4835b77\",\n      \"remote_id\": \"ed-1\",\n      \"remote_revision\": \"7\",\n      \"reason\": \"remote revision differs from state\"\n    },\n    {\n      \"logical_id\": \"chart.orders_ql\",\n      \"kind\": \"ql-chart\",\n      \"action\": \"no-op\",\n      \"desired_hash\": \"b192ed018429011aa6b8f0d8483c5cb60ad9932aa6d2871dd947b3d4384d59b5\",\n      \"remote_id\": \"ql-1\",\n      \"remote_revision\": \"r-ql\",\n      \"reason\": null\n    },\n    {\n      \"logical_id\": \"dashboard.sales\",\n      \"kind\": \"dashboard\",\n      \"action\": \"no-op\",\n      \"desired_hash\": \"e7e07100585632346f2c791e2d2d6120614ff4b3e9935b09fc10e7a6544a309c\",\n      \"remote_id\": \"db-1\",\n      \"remote_revision\": \"r-db\",\n      \"reason\": null\n    },\n    {\n      \"logical_id\": \"chart.gone\",\n      \"kind\": \"wizard-chart\",\n      \"action\": \"delete\",\n      \"desired_hash\": null,\n      \"remote_id\": \"wz-gone\",\n      \"remote_revision\": null,\n      \"reason\": null\n    },\n    {\n      \"logical_id\": \"dataset.gone\",\n      \"kind\": \"dataset\",\n      \"action\": \"delete\",\n      \"desired_hash\": null,\n      \"remote_id\": \"ds-gone\",\n      \"remote_revision\": \"r-gone\",\n      \"reason\": null\n    },\n    {\n      \"logical_id\": \"weird.gone\",\n      \"kind\": \"dashboard\",\n      \"action\": \"delete\",\n      \"desired_hash\": null,\n      \"remote_id\": \"x-gone\",\n      \"remote_revision\": \"r-x\",\n      \"reason\": null\n    }\n  ]\n}\n"
+    }
+  },
+  "plan-no-commit": {
+    "args": [
+      "--root",
+      "fixtures/repo",
+      "plan",
+      "--env",
+      "noop",
+      "--workbook-id",
+      "wb-1",
+      "--out",
+      "p.json",
+      "workbooks/plain"
+    ],
+    "env": {
+      "DL_CONN": "conn-prod",
+      "DL_TOKEN": "t",
+      "GIT_DIR": "/nonexistent",
+      "CI_COMMIT_SHA": ""
+    },
+    "status": 1,
+    "stderr": "error: Cannot determine the current commit: run inside a git repository or set CI_COMMIT_SHA\n"
+  },
+  "pull-changes": {
+    "args": [
+      "--root",
+      "fixtures/repo",
+      "pull",
+      "--env",
+      "pull",
+      "--workbook-id",
+      "wb-1",
+      "workbooks/sales"
+    ],
+    "env": {
+      "DL_CONN": "conn-prod",
+      "DL_TOKEN": "t",
+      "GIT_DIR": "/nonexistent"
+    },
+    "status": 0,
+    "stdout": "Changed 2 objects\n",
+    "requests": "http POST http://dl.test/pull/rpc/getDataset\ncontent-type: application/json\n\n{\"datasetId\":\"ds-1\",\"workbookId\":\"wb-1\"}\nhttp POST http://dl.test/pull/rpc/getWizardChart\ncontent-type: application/json\n\n{\"chartId\":\"wz-1\",\"workbookId\":\"wb-1\"}\nhttp POST http://dl.test/pull/rpc/getEditorChart\ncontent-type: application/json\n\n{\"chartId\":\"ed-1\",\"workbookId\":\"wb-1\"}\nhttp POST http://dl.test/pull/rpc/getQLChart\ncontent-type: application/json\n\n{\"chartId\":\"ql-1\",\"workbookId\":\"wb-1\"}\nhttp POST http://dl.test/pull/rpc/getDashboard\ncontent-type: application/json\n\n{\"dashboardId\":\"db-1\",\"workbookId\":\"wb-1\"}\n",
+    "written": {
+      "fixtures/repo/.datalens-state/pull.json": "{\n  \"objects\": {\n    \"chart.gone\": {\n      \"contentHash\": null,\n      \"remoteId\": \"wz-gone\",\n      \"revision\": null,\n      \"workbookId\": \"wb-1\"\n    },\n    \"chart.orders_by_day\": {\n      \"contentHash\": \"84b0831ed8be428a3e1c89b03d32547bfdb97936654819416ec30f139e6eddf6\",\n      \"kind\": \"wizard-chart\",\n      \"remoteId\": \"wz-1\",\n      \"revision\": \"r-wz\",\n      \"workbookId\": \"wb-1\"\n    },\n    \"chart.orders_editor\": {\n      \"contentHash\": \"307e8fd4edb14da5bbdb219f2d7205583922eaf9a8ea99981c52724bfe7689c6\",\n      \"kind\": \"editor-chart\",\n      \"remoteId\": \"ed-1\",\n      \"revision\": \"7\",\n      \"workbookId\": \"wb-1\"\n    },\n    \"chart.orders_ql\": {\n      \"contentHash\": \"b192ed018429011aa6b8f0d8483c5cb60ad9932aa6d2871dd947b3d4384d59b5\",\n      \"kind\": \"ql-chart\",\n      \"remoteId\": \"ql-1\",\n      \"revision\": \"r-ql\",\n      \"workbookId\": \"wb-1\"\n    },\n    \"dashboard.sales\": {\n      \"contentHash\": \"e7e07100585632346f2c791e2d2d6120614ff4b3e9935b09fc10e7a6544a309c\",\n      \"kind\": \"dashboard\",\n      \"remoteId\": \"db-1\",\n      \"revision\": \"r-db\",\n      \"workbookId\": \"wb-1\"\n    },\n    \"dataset.gone\": {\n      \"contentHash\": null,\n      \"remoteId\": \"ds-gone\",\n      \"revision\": \"r-gone\",\n      \"workbookId\": \"wb-1\"\n    },\n    \"dataset.orders\": {\n      \"contentHash\": \"162255d108e82a0a2b1ce8fbf72b9da51f3821e030fe557ea473946b9ad7c3dd\",\n      \"kind\": \"dataset\",\n      \"remoteId\": \"ds-1\",\n      \"revision\": \"r-ds\",\n      \"workbookId\": \"wb-1\"\n    },\n    \"dataset.other_wb\": {\n      \"contentHash\": null,\n      \"remoteId\": \"ds-o\",\n      \"revision\": \"r-o\",\n      \"workbookId\": \"wb-2\"\n    },\n    \"weird.gone\": {\n      \"contentHash\": null,\n      \"remoteId\": \"x-gone\",\n      \"revision\": \"r-x\",\n      \"workbookId\": \"wb-1\"\n    }\n  },\n  \"serial\": 4,\n  \"version\": 1\n}\n",
+      "fixtures/repo/workbooks/sales/charts/orders_editor.json": "{\n  \"apiVersion\": \"datalensctl/v1alpha1\",\n  \"kind\": \"editor-chart\",\n  \"metadata\": {\n    \"logicalId\": \"chart.orders_editor\",\n    \"title\": \"Editor\"\n  },\n  \"spec\": {\n    \"entry\": {\n      \"data\": {\n        \"js\": \"module.exports = {};\\n\",\n        \"params\": {\n          \"n\": 10\n        }\n      },\n      \"meta\": null,\n      \"annotation\": {\n        \"description\": \"\"\n      },\n      \"version\": 2,\n      \"type\": \"table_node\",\n      \"key\": \"folder/editor\"\n    },\n    \"mode\": \"save\"\n  }\n}\n",
+      "fixtures/repo/workbooks/sales/datasets/orders.json": "{\n  \"apiVersion\": \"datalensctl/v1alpha1\",\n  \"kind\": \"dataset\",\n  \"metadata\": {\n    \"logicalId\": \"dataset.orders\",\n    \"title\": \"Заказы\"\n  },\n  \"spec\": {\n    \"connectionId\": \"connection.clickhouse_main\",\n    \"fields\": [\n      {\n        \"guid\": \"f-amount\",\n        \"precision\": 2,\n        \"ref_field_ids\": [\n          \"a\",\n          \"b\"\n        ],\n        \"title\": \"Сумма, ₽\",\n        \"weight\": 1.5\n      },\n      {\n        \"guid\": \"f-day\",\n        \"hidden\": false,\n        \"limit\": null,\n        \"ref_field_ids\": [],\n        \"title\": \"День\"\n      }\n    ],\n    \"name\": \"Orders v2\"\n  }\n}\n"
+    }
+  },
+  "pull-no-state": {
+    "args": [
+      "--root",
+      "fixtures/repo",
+      "pull",
+      "--env",
+      "fresh",
+      "--workbook-id",
+      "wb-1",
+      "workbooks/sales"
+    ],
+    "env": {
+      "DL_CONN": "conn-prod",
+      "DL_TOKEN": "t",
+      "GIT_DIR": "/nonexistent"
+    },
+    "status": 1,
+    "stderr": "error: No state entry for dataset.orders; run import first\n"
+  },
+  "state-bad-version": {
+    "args": [
+      "--root",
+      "fixtures/repo",
+      "plan",
+      "--env",
+      "scalar",
+      "--workbook-id",
+      "wb-1",
+      "workbooks/plain"
+    ],
+    "env": {
+      "DL_CONN": "conn-prod",
+      "DL_TOKEN": "t",
+      "GIT_DIR": "/nonexistent"
+    },
+    "status": 1,
+    "stderr": "error: Unsupported state version: 2\n"
+  },
+  "validate-all": {
+    "args": [
+      "--root",
+      "fixtures/repo",
+      "validate"
+    ],
+    "status": 0,
+    "stdout": "Validated 6 objects\n"
+  },
+  "validate-bad-kind": {
+    "args": [
+      "--root",
+      "fixtures/repo",
+      "validate"
+    ],
+    "files": {
+      "fixtures/repo/workbooks/sales/datasets/orders.json": "{\n  \"apiVersion\": \"datalensctl/v1alpha1\",\n  \"kind\": \"table\",\n  \"metadata\": {\n    \"logicalId\": \"dataset.orders\",\n    \"title\": \"T\"\n  },\n  \"spec\": {}\n}\n"
+    },
+    "status": 1,
+    "stderr": "error: Schema violation in [CWD]/fixtures/repo/workbooks/sales/datasets/orders.json at /kind: \"table\" is not one of \"connection\", \"dataset\" or 4 other candidates\n"
+  },
+  "validate-cycle": {
+    "args": [
+      "--root",
+      "fixtures/repo",
+      "validate",
+      "workbooks/plain"
+    ],
+    "files": {
+      "fixtures/repo/workbooks/plain/datasets/plain.json": "{\n  \"apiVersion\": \"datalensctl/v1alpha1\",\n  \"kind\": \"dataset\",\n  \"metadata\": {\n    \"logicalId\": \"dataset.plain\",\n    \"title\": \"T\"\n  },\n  \"spec\": {},\n  \"refs\": {\n    \"x\": \"dataset.second\"\n  }\n}\n",
+      "fixtures/repo/workbooks/plain/datasets/second.json": "{\n  \"apiVersion\": \"datalensctl/v1alpha1\",\n  \"kind\": \"dataset\",\n  \"metadata\": {\n    \"logicalId\": \"dataset.second\",\n    \"title\": \"T\"\n  },\n  \"spec\": {},\n  \"refs\": {\n    \"x\": \"dataset.plain\"\n  }\n}\n"
+    },
+    "status": 1,
+    "stderr": "error: Dependency cycle: dataset.plain, dataset.second\n"
+  },
+  "validate-duplicate": {
+    "args": [
+      "--root",
+      "fixtures/repo",
+      "validate"
+    ],
+    "files": {
+      "fixtures/repo/workbooks/sales/datasets/zz_copy.json": "{\n  \"apiVersion\": \"datalensctl/v1alpha1\",\n  \"kind\": \"dataset\",\n  \"metadata\": {\n    \"logicalId\": \"dataset.orders\",\n    \"title\": \"T\"\n  },\n  \"spec\": {}\n}\n"
+    },
+    "status": 1,
+    "stderr": "error: Duplicate logicalId dataset.orders: [CWD]/fixtures/repo/workbooks/sales/datasets/orders.json, [CWD]/fixtures/repo/workbooks/sales/datasets/zz_copy.json\n"
+  },
+  "validate-secret": {
+    "args": [
+      "--root",
+      "fixtures/repo",
+      "validate",
+      "workbooks/plain"
+    ],
+    "files": {
+      "fixtures/repo/workbooks/plain/datasets/plain.json": "{\n  \"apiVersion\": \"datalensctl/v1alpha1\",\n  \"kind\": \"dataset\",\n  \"metadata\": {\n    \"logicalId\": \"dataset.plain\",\n    \"title\": \"T\"\n  },\n  \"spec\": {\n    \"password\": \"x\",\n    \"nested\": [\n      {\n        \"Token\": \"y\"\n      },\n      {\n        \"secret\": \"\"\n      },\n      {\n        \"credentials\": \"${REDACTED}\"\n      },\n      {\n        \"private_key\": null\n      },\n      {\n        \"SECRET\": 0\n      }\n    ]\n  }\n}\n"
+    },
+    "status": 1,
+    "stderr": "error: Secret-looking values in [CWD]/fixtures/repo/workbooks/plain/datasets/plain.json: $.spec.password, $.spec.nested[0].Token, $.spec.nested[4].SECRET\n"
+  },
+  "validate-missing-ref": {
+    "args": [
+      "--root",
+      "fixtures/repo",
+      "validate",
+      "workbooks/plain"
+    ],
+    "files": {
+      "fixtures/repo/workbooks/plain/datasets/plain.json": "{\n  \"apiVersion\": \"datalensctl/v1alpha1\",\n  \"kind\": \"dataset\",\n  \"metadata\": {\n    \"logicalId\": \"dataset.plain\",\n    \"title\": \"T\"\n  },\n  \"spec\": {},\n  \"refs\": {\n    \"b\": \"dataset.zzz\",\n    \"a\": \"chart.aaa\"\n  }\n}\n"
+    },
+    "status": 1,
+    "stderr": "error: Missing internal references: dataset.plain -> chart.aaa, dataset.plain -> dataset.zzz\n"
+  },
+  "validate-manifest-problems": {
+    "args": [
+      "--root",
+      "fixtures/repo",
+      "validate",
+      "workbooks/plain"
+    ],
+    "files": {
+      "fixtures/repo/workbooks/plain/datasets/extra.json": "{\n  \"apiVersion\": \"datalensctl/v1alpha1\",\n  \"kind\": \"dataset\",\n  \"metadata\": {\n    \"logicalId\": \"dataset.extra\",\n    \"title\": \"T\"\n  },\n  \"spec\": {}\n}\n",
+      "fixtures/repo/workbooks/plain/manifest.yml": "apiVersion: datalensctl/v1alpha1\nkind: Workbook\nmetadata: {name: plain, path: workbooks/plain}\nspec:\n  objects: [dataset.plain, dataset.zeta, dataset.alpha]\n  dbtModels: [dm_orders, dm_missing]\n"
+    },
+    "status": 1,
+    "stderr": "error: [CWD]/fixtures/repo/workbooks/plain/manifest.yml: objects not found: dataset.alpha, dataset.zeta\n[CWD]/fixtures/repo/workbooks/plain/manifest.yml: dbt model not found: dm_missing\nObjects missing from manifests: dataset.extra\n"
+  }
+}

@@ -1,0 +1,10 @@
+# Окружение разработки: state хранится в локальном файле.
+organizationId: ${DATALENS_ORGANIZATION_ID}
+collectionId: ${DATALENS_DEV_COLLECTION_ID}
+tokenEnv: DATALENS_IAM_TOKEN
+state:
+  backend: local
+  path: .datalens-state/{environment}.json
+bindings:
+  # logical ID внешнего объекта: имя переменной с его реальным ID в этом окружении
+  connection.clickhouse_main: DATALENS_DEV_CLICKHOUSE_CONNECTION_ID

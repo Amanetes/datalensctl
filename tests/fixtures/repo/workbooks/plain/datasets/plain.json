@@ -1,0 +1,15 @@
+{
+  "apiVersion": "datalensctl/v1alpha1",
+  "kind": "dataset",
+  "metadata": {
+    "logicalId": "dataset.plain",
+    "title": "Plain"
+  },
+  "spec": {
+    "name": "Plain",
+    "big": 12345678901234567890,
+    "ratio": 1e+16,
+    "tiny": 1e-07,
+    "neg": -0.0
+  }
+}

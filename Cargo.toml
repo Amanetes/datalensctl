@@ -1,0 +1,42 @@
+[package]
+name = "datalensctl"
+version = "0.1.0"
+edition = "2024"
+rust-version = "1.89"
+description = "DataLens objects as code: validate, plan, apply, pull and import workbooks"
+license = "MIT OR Apache-2.0"
+repository = "https://github.com/Amanetes/datalensctl"
+readme = "README.md"
+keywords = ["datalens", "cli", "gitops"]
+categories = ["command-line-utilities"]
+publish = false
+
+[dependencies]
+anyhow = "1"
+aws-config = { version = "1", default-features = false, features = ["rt-tokio", "default-https-client", "behavior-version-latest"] }
+aws-sdk-s3 = { version = "1", default-features = false, features = ["rt-tokio", "default-https-client", "behavior-version-latest"] }
+chrono = { version = "0.4", default-features = false, features = ["clock"] }
+clap = { version = "4", features = ["derive"] }
+fastrand = "2"
+indexmap = { version = "2", features = ["serde"] }
+jsonschema = { version = "0.65", default-features = false }
+reqwest = { version = "0.13", default-features = false, features = ["rustls", "gzip", "deflate"] }
+serde = { version = "1", features = ["derive"] }
+# arbitrary_precision: числа из API и файлов проходят через инструмент без потери точности.
+serde_json = { version = "1", features = ["preserve_order", "arbitrary_precision"] }
+serde-saphyr = "3"
+sha2 = "0.10"
+tokio = { version = "1", features = ["rt"] }
+unicode-normalization = "0.1"
+walkdir = "2"
+
+[dev-dependencies]
+tempfile = "3"
+
+[profile.release]
+lto = true
+codegen-units = 1
+strip = true
+
+[lints.clippy]
+all = { level = "warn", priority = -1 }

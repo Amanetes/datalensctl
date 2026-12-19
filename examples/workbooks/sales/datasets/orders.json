@@ -1,0 +1,31 @@
+{
+  "apiVersion": "datalensctl/v1alpha1",
+  "kind": "dataset",
+  "metadata": {
+    "logicalId": "dataset.orders",
+    "title": "Orders"
+  },
+  "spec": {
+    "connectionId": "connection.clickhouse_main",
+    "name": "Orders",
+    "fields": [
+      {
+        "guid": "f-amount",
+        "title": "Amount",
+        "ref_field_ids": [
+          "a",
+          "b"
+        ],
+        "precision": 2,
+        "weight": 1.5
+      },
+      {
+        "guid": "f-day",
+        "title": "Day",
+        "ref_field_ids": [],
+        "hidden": false,
+        "limit": null
+      }
+    ]
+  }
+}
