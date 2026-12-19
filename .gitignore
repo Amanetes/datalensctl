@@ -2,3 +2,4 @@
 .env
 .datalens-state/
 *.plan.json
+!/tests/fixtures/**

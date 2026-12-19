@@ -1,0 +1,12 @@
+{
+  "objects": {
+    "dataset.plain": {
+      "contentHash": null,
+      "remoteId": "pl-1",
+      "revision": "r-pl",
+      "workbookId": "wb-1"
+    }
+  },
+  "serial": 0,
+  "version": 1
+}

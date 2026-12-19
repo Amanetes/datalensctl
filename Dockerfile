@@ -1,6 +1,16 @@
-FROM rust:1-alpine AS build
-RUN apk add --no-cache build-base cmake perl
+# cargo-chef собирает зависимости отдельным слоем: он пересобирается только при изменении
+# Cargo.toml или Cargo.lock, а не при каждой правке кода.
+FROM rust:1-alpine AS chef
+RUN apk add --no-cache build-base cmake perl && cargo install cargo-chef --locked
 WORKDIR /src
+
+FROM chef AS planner
+COPY . .
+RUN cargo chef prepare --recipe-path recipe.json
+
+FROM chef AS build
+COPY --from=planner /src/recipe.json recipe.json
+RUN cargo chef cook --release --recipe-path recipe.json
 COPY . .
 RUN cargo build --release --locked
 

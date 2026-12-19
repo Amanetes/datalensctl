@@ -1,0 +1,20 @@
+{
+  "version": 2,
+  "environment": "upd",
+  "workbook_id": "wb-1",
+  "commit_sha": "c0ffee",
+  "created_at": "2026-08-20T00:00:00+00:00",
+  "desired_hash": "caf2fc4198aea38e7b124e18493f3103d9112a12ddc5b9d394f84f4f199dcfe0",
+  "state_serial": 0,
+  "changes": [
+    {
+      "logical_id": "dataset.plain",
+      "kind": "dataset",
+      "action": "no-op",
+      "desired_hash": "d43412d3982f28685f5b1de4206f58582a8c89dd8f07151b93cfe45ecf502651",
+      "remote_id": "pl-1",
+      "remote_revision": "r-pl",
+      "reason": null
+    }
+  ]
+}

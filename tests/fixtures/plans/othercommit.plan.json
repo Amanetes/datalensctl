@@ -1,0 +1,56 @@
+{
+  "version": 2,
+  "environment": "fresh",
+  "workbook_id": "wb-1",
+  "commit_sha": "deadbeef",
+  "created_at": "2026-08-20T00:00:00+00:00",
+  "desired_hash": "b279e1dde05a5b3df710cc574c23f2d8034a63bcfd414600dcc4a4a87916bc83",
+  "state_serial": 0,
+  "changes": [
+    {
+      "logical_id": "dataset.orders",
+      "kind": "dataset",
+      "action": "create",
+      "desired_hash": "83bf1992215a35f3644e1b2234361cd6ad8305607431cb03c23da5abfdc3a2f5",
+      "remote_id": null,
+      "remote_revision": null,
+      "reason": null
+    },
+    {
+      "logical_id": "chart.orders_by_day",
+      "kind": "wizard-chart",
+      "action": "create",
+      "desired_hash": "84b0831ed8be428a3e1c89b03d32547bfdb97936654819416ec30f139e6eddf6",
+      "remote_id": null,
+      "remote_revision": null,
+      "reason": null
+    },
+    {
+      "logical_id": "chart.orders_editor",
+      "kind": "editor-chart",
+      "action": "create",
+      "desired_hash": "227075c9ec0924aea5ba0badda40980ab60bccc525099c7821ea6577f4835b77",
+      "remote_id": null,
+      "remote_revision": null,
+      "reason": null
+    },
+    {
+      "logical_id": "chart.orders_ql",
+      "kind": "ql-chart",
+      "action": "create",
+      "desired_hash": "b192ed018429011aa6b8f0d8483c5cb60ad9932aa6d2871dd947b3d4384d59b5",
+      "remote_id": null,
+      "remote_revision": null,
+      "reason": null
+    },
+    {
+      "logical_id": "dashboard.sales",
+      "kind": "dashboard",
+      "action": "create",
+      "desired_hash": "e7e07100585632346f2c791e2d2d6120614ff4b3e9935b09fc10e7a6544a309c",
+      "remote_id": null,
+      "remote_revision": null,
+      "reason": null
+    }
+  ]
+}

@@ -36,7 +36,7 @@ edit in DataLens (dev)  →  pull into Git  →  review  →  plan  →  apply t
 Docker:
 
 ```sh
-docker run --rm -v "$PWD:/work" amanetes/datalensctl datalensctl --help
+docker run --rm -v "$PWD:/work" amanethes/datalensctl datalensctl --help
 ```
 
 Or download a binary for Linux or macOS from the
@@ -170,7 +170,7 @@ GitLab CI example:
 
 ```yaml
 .datalens:
-  image: amanetes/datalensctl:0.1.0
+  image: amanethes/datalensctl:0.1.0
 
 datalens:validate:
   extends: .datalens
@@ -191,6 +191,9 @@ datalens:apply:
   script:
     - datalensctl --root datalens apply --env prod --workbook-id "$WORKBOOK_ID" --plan prod.plan.json "$SELECTION"
 ```
+
+Pin the image by digest (`amanethes/datalensctl@sha256:…`) in pipelines that hold production
+secrets: a tag can be moved to another image, a digest cannot.
 
 Exit codes: `0` success, `1` error, `2` wrong arguments, differences found by `drift`, or conflicts
 found by `plan`.

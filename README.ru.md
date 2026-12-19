@@ -36,7 +36,7 @@ DataLens редактируют вручную в браузере. Это уд�
 Docker:
 
 ```sh
-docker run --rm -v "$PWD:/work" amanetes/datalensctl datalensctl --help
+docker run --rm -v "$PWD:/work" amanethes/datalensctl datalensctl --help
 ```
 
 Или скачайте бинарник для Linux или macOS на
@@ -172,7 +172,7 @@ state:
 
 ```yaml
 .datalens:
-  image: amanetes/datalensctl:0.1.0
+  image: amanethes/datalensctl:0.1.0
 
 datalens:validate:
   extends: .datalens
@@ -193,6 +193,9 @@ datalens:apply:
   script:
     - datalensctl --root datalens apply --env prod --workbook-id "$WORKBOOK_ID" --plan prod.plan.json "$SELECTION"
 ```
+
+В пайплайнах с боевыми секретами указывайте образ по хэшу (`amanethes/datalensctl@sha256:…`):
+тег можно перевесить на другой образ, хэш — нельзя.
 
 Коды выхода: `0` — успех, `1` — ошибка, `2` — неверные аргументы, расхождения в `drift` или
 конфликты в `plan`.

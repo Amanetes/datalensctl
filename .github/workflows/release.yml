@@ -11,7 +11,7 @@ permissions:
   contents: write
 
 env:
-  IMAGE: ${{ vars.DOCKERHUB_IMAGE || 'amanetes/datalensctl' }}
+  IMAGE: ${{ vars.DOCKERHUB_IMAGE || 'amanethes/datalensctl' }}
 
 jobs:
   check:

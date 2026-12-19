@@ -1,0 +1,60 @@
+{
+  "objects": {
+    "chart.gone": {
+      "contentHash": null,
+      "remoteId": "wz-gone",
+      "revision": null,
+      "workbookId": "wb-1"
+    },
+    "chart.orders_by_day": {
+      "contentHash": null,
+      "remoteId": "wz-1",
+      "revision": "r-wz",
+      "workbookId": "wb-1"
+    },
+    "chart.orders_editor": {
+      "contentHash": null,
+      "remoteId": "ed-1",
+      "revision": "r-ed",
+      "workbookId": "wb-1"
+    },
+    "chart.orders_ql": {
+      "contentHash": null,
+      "remoteId": "ql-1",
+      "revision": "r-ql",
+      "workbookId": "wb-1"
+    },
+    "dashboard.sales": {
+      "contentHash": null,
+      "remoteId": "db-1",
+      "revision": "r-db",
+      "workbookId": "wb-1"
+    },
+    "dataset.gone": {
+      "contentHash": null,
+      "remoteId": "ds-gone",
+      "revision": "r-gone",
+      "workbookId": "wb-1"
+    },
+    "dataset.orders": {
+      "contentHash": null,
+      "remoteId": "ds-1",
+      "revision": "stale-rev",
+      "workbookId": "wb-1"
+    },
+    "dataset.other_wb": {
+      "contentHash": null,
+      "remoteId": "ds-o",
+      "revision": "r-o",
+      "workbookId": "wb-2"
+    },
+    "weird.gone": {
+      "contentHash": null,
+      "remoteId": "x-gone",
+      "revision": "r-x",
+      "workbookId": "wb-1"
+    }
+  },
+  "serial": 3,
+  "version": 1
+}
