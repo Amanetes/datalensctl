@@ -212,8 +212,8 @@ found by `plan`.
 cargo fmt --check && cargo clippy --all-targets -- -D warnings && cargo test
 ```
 
-To release: update `version` in `Cargo.toml` and push a tag `vX.Y.Z`. The pipeline publishes the
-Docker image and the binaries. It needs the repository secrets `DOCKERHUB_USERNAME` and
+To release: update `version` in `Cargo.toml` and merge into `main`. The pipeline creates the tag
+`vX.Y.Z` and publishes the Docker image and the binaries. It needs the repository secrets `DOCKERHUB_USERNAME` and
 `DOCKERHUB_TOKEN`.
 
 ## License

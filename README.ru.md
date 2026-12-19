@@ -214,8 +214,8 @@ datalens:apply:
 cargo fmt --check && cargo clippy --all-targets -- -D warnings && cargo test
 ```
 
-Релиз: обновите `version` в `Cargo.toml` и отправьте тег `vX.Y.Z`. Пайплайн опубликует
-Docker-образ и бинарники. Ему нужны секреты репозитория `DOCKERHUB_USERNAME` и `DOCKERHUB_TOKEN`.
+Релиз: обновите `version` в `Cargo.toml` и влейте изменение в `main`. Пайплайн сам создаст тег
+`vX.Y.Z` и опубликует Docker-образ и бинарники. Ему нужны секреты репозитория `DOCKERHUB_USERNAME` и `DOCKERHUB_TOKEN`.
 
 ## Лицензия
 

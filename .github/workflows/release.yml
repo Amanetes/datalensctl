@@ -1,11 +1,16 @@
 name: Release
 
-# Запускается тегом вида v1.2.3. Собирает образ под amd64 и arm64, публикует его в Docker Hub
-# и создаёт релиз GitHub с бинарниками. Нужны секреты DOCKERHUB_USERNAME и DOCKERHUB_TOKEN;
-# имя образа можно переопределить переменной репозитория DOCKERHUB_IMAGE.
+# Релиз выпускается сам, когда в main попадает новая версия из Cargo.toml: если тега vX.Y.Z ещё
+# нет, пайплайн собирает образ под amd64 и arm64, публикует его в Docker Hub и создаёт тег и
+# релиз GitHub с бинарниками. Нужны секреты DOCKERHUB_USERNAME и DOCKERHUB_TOKEN; имя образа
+# можно переопределить переменной репозитория DOCKERHUB_IMAGE.
 on:
   push:
-    tags: ["v*.*.*"]
+    branches: [main]
+    paths: [Cargo.toml]
+  workflow_dispatch:
+
+concurrency: release
 
 permissions:
   contents: write
@@ -18,23 +23,31 @@ jobs:
     runs-on: ubuntu-latest
     outputs:
       version: ${{ steps.version.outputs.version }}
+      release: ${{ steps.version.outputs.release }}
     steps:
       - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
       - id: version
         run: |
-          version="${GITHUB_REF_NAME#v}"
-          crate="$(grep -m1 '^version = ' Cargo.toml | cut -d'"' -f2)"
-          if [ "$version" != "$crate" ]; then
-            echo "::error::tag $GITHUB_REF_NAME does not match Cargo.toml version $crate"
-            exit 1
-          fi
+          version="$(grep -m1 '^version = ' Cargo.toml | cut -d'"' -f2)"
           echo "version=$version" >> "$GITHUB_OUTPUT"
+          if git rev-parse -q --verify "refs/tags/v$version" >/dev/null; then
+            echo "v$version is already released"
+            echo "release=false" >> "$GITHUB_OUTPUT"
+          else
+            echo "release=true" >> "$GITHUB_OUTPUT"
+          fi
       - uses: dtolnay/rust-toolchain@stable
+        if: steps.version.outputs.release == 'true'
       - uses: Swatinem/rust-cache@v2
+        if: steps.version.outputs.release == 'true'
       - run: cargo test --locked
+        if: steps.version.outputs.release == 'true'
 
   image:
     needs: check
+    if: needs.check.outputs.release == 'true'
     strategy:
       matrix:
         include:
@@ -72,6 +85,7 @@ jobs:
 
   macos:
     needs: check
+    if: needs.check.outputs.release == 'true'
     runs-on: macos-latest
     steps:
       - uses: actions/checkout@v4
@@ -105,7 +119,9 @@ jobs:
       - name: Create the GitHub release
         env:
           GH_TOKEN: ${{ github.token }}
+          VERSION: ${{ needs.check.outputs.version }}
         run: |
           sha256sum datalensctl-*.tar.gz > SHA256SUMS
-          gh release create "$GITHUB_REF_NAME" --repo "$GITHUB_REPOSITORY" --generate-notes \
+          gh release create "v$VERSION" --repo "$GITHUB_REPOSITORY" --target "$GITHUB_SHA" \
+            --generate-notes \
             datalensctl-*.tar.gz SHA256SUMS
