@@ -1,4 +1,4 @@
-//! Начальная настройка каталога и управление файлами окружений: `init`, `env add|list|check`.
+//! Initial setup of a directory and management of environment files: `init`, `env add|list|check`.
 
 use std::collections::BTreeSet;
 use std::path::{Path, PathBuf};
@@ -11,17 +11,17 @@ use crate::repository::{files, read, write};
 
 const IGNORED: [&str; 3] = [".datalens-state/", "*.plan.json", ".env"];
 
-/// Параметры нового окружения.
+/// Parameters of a new environment.
 pub struct NewEnvironment<'a> {
     pub name: &'a str,
-    /// Бакет для S3-state; `None` — state в локальном файле.
+    /// Bucket for the S3 state; `None` keeps the state in a local file.
     pub bucket: Option<&'a str>,
     pub endpoint_url: Option<&'a str>,
-    /// Пары «logical ID, имя переменной».
+    /// Pairs of logical ID and variable name.
     pub bindings: &'a [(String, String)],
 }
 
-/// `dev` → `DEV`, `prod-eu` → `PROD_EU`: часть имени переменных окружения.
+/// `dev` -> `DEV`, `prod-eu` -> `PROD_EU`: the part of environment variable names.
 fn var_part(name: &str) -> String {
     name.chars()
         .map(|c| {
@@ -71,7 +71,7 @@ fn environment_path(root: &Path, name: &str) -> PathBuf {
     root.join("environments").join(format!("{name}.yml"))
 }
 
-/// Создаёт `environments/<имя>.yml`; существующий файл не трогает.
+/// Creates `environments/<name>.yml`; an existing file is left alone.
 pub fn add_environment(root: &Path, env: &NewEnvironment) -> Result<PathBuf> {
     let valid = env.name.starts_with(|c: char| c.is_ascii_lowercase())
         && env
@@ -92,8 +92,8 @@ pub fn add_environment(root: &Path, env: &NewEnvironment) -> Result<PathBuf> {
     Ok(path)
 }
 
-/// Создаёт каталог с окружениями, папкой воркбуков и правилами `.gitignore`.
-/// Возвращает строки отчёта; уже существующие файлы не перезаписывает.
+/// Creates a directory with environments, the workbooks folder and `.gitignore` rules.
+/// Returns report lines; existing files are never overwritten.
 pub fn init(dir: &Path, environments: &[NewEnvironment]) -> Result<Vec<String>> {
     let mut report = Vec::new();
     for env in environments {
@@ -154,7 +154,7 @@ fn environment_names(root: &Path) -> Vec<String> {
     names
 }
 
-/// Строки вида «имя, где хранится state».
+/// Lines of the form "name, where the state is kept".
 pub fn list(root: &Path) -> Result<Vec<String>> {
     let names = environment_names(root);
     if names.is_empty() {
@@ -187,8 +187,8 @@ fn placeholders(value: &Value, found: &mut BTreeSet<String>) {
     }
 }
 
-/// Проверяет, что заданы все переменные, которые нужны окружению. Значения не печатаются.
-/// Возвращает строки отчёта и признак «всё в порядке».
+/// Checks that every variable the environment needs is set. Values are never printed.
+/// Returns the report lines and whether everything is in order.
 pub fn check(root: &Path, name: &str) -> Result<(Vec<String>, bool)> {
     let raw = raw_environment(root, name)?;
     let mut variables = BTreeSet::new();

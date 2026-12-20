@@ -1,4 +1,4 @@
-//! `datalensctl` — объекты DataLens как код: проверка, план, применение, импорт.
+//! `datalensctl`: DataLens objects as code. Validate, plan, apply, import.
 
 mod api;
 mod config;
@@ -246,14 +246,14 @@ enum EmbedCommand {
     },
 }
 
-/// Абсолютный путь без символических ссылок; для ещё не созданного файла — просто абсолютный.
+/// Absolute path without symlinks; for a file that does not exist yet, just the absolute path.
 fn resolve(path: &Path) -> PathBuf {
     path.canonicalize()
         .or_else(|_| std::path::absolute(path))
         .unwrap_or_else(|_| path.to_path_buf())
 }
 
-/// Однострочный JSON с ключами по алфавиту и пробелами после `,` и `:`.
+/// One-line JSON with sorted keys and a space after `,` and `:`.
 fn one_line(value: &Value) -> String {
     struct Spaced;
     impl serde_json::ser::Formatter for Spaced {
@@ -285,11 +285,11 @@ fn connect(root: &Path, env: &str) -> Result<(Environment, Client)> {
     Ok((config, client))
 }
 
-/// Каталог с `environments/`: от текущего вверх по дереву, как git ищет `.git`; иначе текущий.
+/// The directory with `environments/`: searched upwards from the current one, the way git looks for `.git`; otherwise the current one.
 ///
-/// Поиск не выходит за пределы git-репозитория, а вне репозитория — за пределы домашнего
-/// каталога: файл окружения задаёт адрес API, на который уходит токен, поэтому чужой каталог
-/// выше по дереву (например, в `/tmp`) подхватывать нельзя.
+/// The search stays inside the git repository, or inside the home directory when there is no
+/// repository: an environment file sets the API address the token is sent to, so a foreign
+/// directory higher up the tree (for example in `/tmp`) must not be picked up.
 fn find_root() -> PathBuf {
     let current = std::env::current_dir().unwrap_or_else(|_| PathBuf::from("."));
     let home = std::env::var_os("HOME").map(PathBuf::from);
@@ -308,7 +308,7 @@ fn find_root() -> PathBuf {
         .to_path_buf()
 }
 
-/// План для терминала: знак действия в начале строки выделяется цветом.
+/// The plan for a terminal: the action mark at the start of a line is coloured.
 fn show_plan(text: &str) {
     if !io::stdout().is_terminal() || std::env::var_os("NO_COLOR").is_some() {
         println!("{text}");

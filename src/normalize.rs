@@ -1,10 +1,10 @@
-//! Каноническое представление ответов API: без runtime-полей и секретов, с устойчивым хэшем.
+//! Canonical form of API responses: no runtime fields or secrets, with a stable hash.
 
 use indexmap::IndexMap;
 use serde_json::{Map, Value};
 use sha2::{Digest, Sha256};
 
-/// Замены строковых значений: что → на что.
+/// String replacements: from -> to.
 pub type Replacements = IndexMap<String, String>;
 
 const RUNTIME_KEYS: [&str; 14] = [
@@ -23,8 +23,8 @@ const RUNTIME_KEYS: [&str; 14] = [
     "permissions",
     "isFavorite",
 ];
-/// Имена секретных полей в нижнем регистре без `_` и `-`: так `access_token`, `accessToken` и
-/// `access-token` распознаются одинаково.
+/// Secret field names in lower case without `_` and `-`, so that `access_token`, `accessToken` and
+/// `access-token` are all recognised.
 const SECRET_KEYS: [&str; 8] = [
     "password",
     "token",
@@ -46,7 +46,7 @@ fn is_secret(key: &str) -> bool {
     SECRET_KEYS.contains(&name.as_str())
 }
 
-/// Ключи по алфавиту, runtime-поля и секреты убраны. Порядок списков значим и сохраняется.
+/// Keys are sorted, runtime fields and secrets are removed. List order is significant and kept.
 pub fn normalize(value: &Value) -> Value {
     match value {
         Value::Object(map) => {
@@ -72,7 +72,7 @@ pub fn normalize(value: &Value) -> Value {
     }
 }
 
-/// То же значение с ключами объектов по алфавиту.
+/// The same value with object keys sorted.
 pub fn sorted(value: &Value) -> Value {
     match value {
         Value::Object(map) => {
@@ -90,7 +90,7 @@ pub fn sorted(value: &Value) -> Value {
     }
 }
 
-/// Компактный JSON с отсортированными ключами.
+/// Compact JSON with sorted keys.
 pub fn canonical_json(value: &Value) -> String {
     sorted(value).to_string()
 }
@@ -102,7 +102,7 @@ pub fn content_hash(value: &Value) -> String {
         .collect()
 }
 
-/// Пути к непустым значениям под ключами, похожими на секреты.
+/// Paths to non-empty values under keys that look like secrets.
 pub fn find_secret_paths(value: &Value, path: &str, found: &mut Vec<String>) {
     match value {
         Value::Object(map) => {
@@ -125,7 +125,7 @@ pub fn find_secret_paths(value: &Value, path: &str, found: &mut Vec<String>) {
     }
 }
 
-/// Заменяет строковые значения целиком; ключи не трогает.
+/// Replaces whole string values; keys are left alone.
 pub fn replace_values(value: &Value, replacements: &Replacements) -> Value {
     match value {
         Value::Object(map) => Value::Object(
@@ -145,7 +145,7 @@ pub fn replace_in_spec(spec: &Map<String, Value>, replacements: &Replacements) -
         .collect()
 }
 
-/// Есть ли где-нибудь в значении строка, равная `needle`.
+/// Whether the value contains a string equal to `needle` anywhere.
 pub fn contains(value: &Value, needle: &str) -> bool {
     match value {
         Value::Object(map) => map.values().any(|item| contains(item, needle)),
@@ -155,7 +155,7 @@ pub fn contains(value: &Value, needle: &str) -> bool {
     }
 }
 
-/// «Истинность» значения JSON: пустые строки, списки, объекты, `null`, `false` и ноль — ложь.
+/// Truthiness of a JSON value: empty strings, lists and objects, `null`, `false` and zero are false.
 pub fn truthy(value: &Value) -> bool {
     match value {
         Value::Null => false,
@@ -167,7 +167,7 @@ pub fn truthy(value: &Value) -> bool {
     }
 }
 
-/// Строковое поле ответа API; числовые идентификаторы приводятся к тексту, остальное — пусто.
+/// A string field of an API response; numeric identifiers become text, anything else is empty.
 pub fn text(map: &Map<String, Value>, key: &str) -> String {
     match map.get(key) {
         Some(Value::String(text)) => text.clone(),
@@ -176,7 +176,7 @@ pub fn text(map: &Map<String, Value>, key: &str) -> String {
     }
 }
 
-/// Первое непустое из перечисленных полей.
+/// The first non-empty field of those listed.
 pub fn first_text(map: &Map<String, Value>, keys: &[&str]) -> Option<String> {
     keys.iter()
         .map(|key| text(map, key))

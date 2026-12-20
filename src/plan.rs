@@ -1,4 +1,4 @@
-//! План изменений: сравнение файлов репозитория с состоянием DataLens.
+//! The plan: a comparison of the repository files with the state of DataLens.
 
 use std::path::Path;
 
@@ -13,7 +13,7 @@ use crate::model::{
 use crate::normalize::{Replacements, content_hash, replace_in_spec};
 use crate::repository::{read, write};
 
-/// Хэш всего желаемого состояния: по нему `apply` проверяет, что файлы не менялись после `plan`.
+/// Hash of the whole desired state: `apply` uses it to check that the files have not changed since `plan`.
 pub fn desired_hash(ordered: &[&CanonicalObject]) -> String {
     content_hash(&Value::Array(ordered.iter().map(|obj| obj.to_value()).collect()))
 }

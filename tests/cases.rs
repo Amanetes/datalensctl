@@ -1,9 +1,9 @@
-//! Сквозные случаи из `tests/cases.json`: бинарник запускается на копии `tests/fixtures`, обращения к API принимает
-//! локальный сервер с ответами из `tests/routes.json`. Сверяются код выхода, stdout, stderr,
-//! отправленные запросы и изменённые файлы.
+//! End-to-end cases from `tests/cases.json`: the binary runs on a copy of `tests/fixtures`, and API calls go to
+//! a local server that answers from `tests/routes.json`. The exit code, stdout, stderr,
+//! the requests sent and the files changed are compared.
 //!
-//! `UPDATE_CASES=1 cargo test` перезаписывает ожидаемые результаты, `CASE=<часть имени>`
-//! запускает только подходящие случаи.
+//! `UPDATE_CASES=1 cargo test` rewrites the expected results, `CASE=<part of a name>`
+//! runs only the matching cases.
 
 use std::collections::BTreeMap;
 use std::io::{BufRead, BufReader, Read, Write};
@@ -25,7 +25,7 @@ struct Route {
     body: String,
 }
 
-/// Совпадение пути с шаблоном, где `*` — любая последовательность символов.
+/// Matches a path against a pattern where `*` is any sequence of characters.
 fn matches(pattern: &str, path: &str) -> bool {
     let mut parts = pattern.split('*');
     let Some(mut rest) = parts.next().and_then(|first| path.strip_prefix(first)) else {
@@ -44,7 +44,7 @@ fn matches(pattern: &str, path: &str) -> bool {
     rest.is_empty()
 }
 
-/// Отвечает на запросы одного соединения, пока клиент его не закроет.
+/// Answers the requests of one connection until the client closes it.
 fn serve(stream: TcpStream, routes: &[Route], log: &Mutex<String>) -> Option<()> {
     let mut reader = BufReader::new(stream.try_clone().ok()?);
     let mut stream = stream;
@@ -94,7 +94,7 @@ fn serve(stream: TcpStream, routes: &[Route], log: &Mutex<String>) -> Option<()>
     }
 }
 
-/// Запускает сервер-приёмник и возвращает его адрес и журнал запросов.
+/// Starts the receiving server and returns its address and the request log.
 fn sink(routes: Arc<Vec<Route>>) -> (String, Arc<Mutex<String>>) {
     let listener = TcpListener::bind("127.0.0.1:0").expect("bind");
     let address = format!("http://{}", listener.local_addr().expect("address"));
@@ -135,7 +135,7 @@ fn snapshot(root: &Path) -> BTreeMap<PathBuf, Vec<u8>> {
         .collect()
 }
 
-/// Убирает из вывода то, что меняется от запуска к запуску: рабочий каталог и время плана.
+/// Removes what changes from run to run: the working directory and the plan time.
 fn stable(text: &[u8], cwd: &str) -> String {
     let text = String::from_utf8_lossy(text).replace(cwd, "[CWD]");
     let lines = text
@@ -162,7 +162,7 @@ fn strings(value: &Value) -> impl Iterator<Item = (&String, &str)> {
         .map(|(key, item)| (key, item.as_str().unwrap_or_default()))
 }
 
-/// Запускает один случай; возвращает расхождения и случай с фактическими результатами.
+/// Runs one case; returns the differences and the case with the actual results.
 fn run(spec: &Value, routes: Arc<Vec<Route>>) -> (Vec<String>, Value) {
     let tests = Path::new(env!("CARGO_MANIFEST_DIR")).join("tests");
     let work = tempfile::tempdir().expect("tempdir");

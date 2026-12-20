@@ -1,4 +1,4 @@
-//! State окружения: соответствие logical ID и объектов DataLens. Локальный файл или S3.
+//! Environment state: the mapping between logical IDs and DataLens objects. A local file or S3.
 
 use std::collections::BTreeMap;
 use std::path::{Path, PathBuf};
@@ -16,7 +16,7 @@ use crate::repository::{read, write};
 
 pub trait StateBackend {
     fn load(&mut self) -> Result<EnvironmentState>;
-    /// Сохраняет state со следующим номером, если с момента чтения его никто не изменил.
+    /// Saves the state with the next serial number, provided nobody changed it since it was read.
     fn save(&mut self, state: &mut EnvironmentState) -> Result<()>;
 }
 
@@ -71,8 +71,8 @@ impl StateBackend for LocalStateBackend {
     }
 }
 
-/// State в S3 с условной записью (`If-Match` / `If-None-Match`). Версионирование бакета —
-/// эксплуатационное требование.
+/// State in S3 with conditional writes (`If-Match` / `If-None-Match`). Bucket versioning is an
+/// operational requirement.
 pub struct S3StateBackend {
     client: aws_sdk_s3::Client,
     bucket: String,
@@ -94,8 +94,8 @@ impl S3StateBackend {
         }
         let shared = block_on(loader.load());
         let timeout = Duration::from_secs(60);
-        // Адресация path-style и checksum только по требованию: так с S3-совместимыми
-        // хранилищами (Yandex Object Storage) работает boto3.
+        // Path-style addressing and checksums only when required: this is what S3-compatible
+        // storages such as Yandex Object Storage expect.
         let mut config = aws_sdk_s3::config::Builder::from(&shared)
             .force_path_style(true)
             .request_checksum_calculation(RequestChecksumCalculation::WhenRequired)
@@ -163,7 +163,7 @@ impl StateBackend for S3StateBackend {
             None => request.if_none_match("*"),
         };
         let response = block_on(request.send()).map_err(|error| {
-            // 412 — условие записи не выполнено, 409 — гонка записи: state изменил кто-то другой.
+            // 412: the write condition failed; 409: a write race. Somebody else changed the state.
             match error.raw_response().map(|response| response.status().as_u16()) {
                 Some(409 | 412) => anyhow!("S3 state changed concurrently"),
                 _ => anyhow!("Cannot write {}: {}", self.origin(), DisplayErrorContext(&error)),

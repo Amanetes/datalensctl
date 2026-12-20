@@ -1,9 +1,9 @@
 name: Release
 
-# Релиз выпускается сам, когда в main попадает новая версия из Cargo.toml: если тега vX.Y.Z ещё
-# нет, пайплайн собирает образ под amd64 и arm64, публикует его в Docker Hub и создаёт тег и
-# релиз GitHub с бинарниками. Нужны секреты DOCKERHUB_USERNAME и DOCKERHUB_TOKEN; имя образа
-# можно переопределить переменной репозитория DOCKERHUB_IMAGE.
+# A release is published automatically when a new version from Cargo.toml reaches main: if the tag
+# vX.Y.Z does not exist yet, the pipeline builds the image for amd64 and arm64, pushes it to
+# Docker Hub and creates the tag and the GitHub release with binaries. It needs the secrets
+# DOCKERHUB_USERNAME and DOCKERHUB_TOKEN; the DOCKERHUB_IMAGE repository variable overrides the image name.
 on:
   push:
     branches: [main]
@@ -63,8 +63,8 @@ jobs:
         with:
           username: ${{ secrets.DOCKERHUB_USERNAME }}
           password: ${{ secrets.DOCKERHUB_TOKEN }}
-      # Образ отправляется без тега, по хэшу: теги версий в Docker Hub неизменяемы, а так
-      # упавший релиз можно перезапускать сколько угодно раз.
+      # The image is pushed by digest, without a tag: version tags in Docker Hub are immutable, and
+      # this way a failed release can be rerun any number of times.
       - id: build
         uses: docker/build-push-action@v7
         with:

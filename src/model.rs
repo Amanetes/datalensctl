@@ -1,4 +1,4 @@
-//! Объекты DataLens, state окружения и план изменений.
+//! DataLens objects, environment state and the plan.
 
 use std::collections::BTreeMap;
 use std::path::PathBuf;
@@ -31,7 +31,7 @@ impl ObjectKind {
         }
     }
 
-    /// Порядок создания: подключения, датасеты, чарты, дашборды.
+    /// Creation order: connections, datasets, charts, dashboards.
     pub fn rank(self) -> u8 {
         match self {
             Self::Connection => 0,
@@ -45,7 +45,7 @@ impl ObjectKind {
         self.rank() == 2
     }
 
-    /// Тип по префиксу logical ID — для старых записей state, где тип не сохранён.
+    /// The kind by the logical ID prefix, for old state entries that do not store the kind.
     pub fn from_logical_id(logical_id: &str) -> Self {
         match logical_id.split('.').next().unwrap_or_default() {
             "connection" => Self::Connection,
@@ -69,7 +69,7 @@ pub struct CanonicalObject {
 }
 
 impl CanonicalObject {
-    /// Содержимое файла объекта.
+    /// The contents of an object file.
     pub fn to_value(&self) -> Value {
         let mut value = json!({
             "apiVersion": API_VERSION,
@@ -86,14 +86,14 @@ impl CanonicalObject {
 
 pub type Objects = BTreeMap<String, CanonicalObject>;
 
-/// Ответ API на чтение или запись объекта.
+/// An API response to reading or writing an object.
 pub struct RemoteObject {
     pub remote_id: String,
     pub revision: Option<String>,
     pub payload: Map<String, Value>,
 }
 
-// Поля идут по алфавиту ключей JSON: так файл state совпадает с тем, что пишет Python-версия.
+// Fields follow the alphabetical order of the JSON keys, which keeps the state file stable byte for byte.
 #[derive(Clone, Debug, Default, Serialize, Deserialize)]
 #[serde(rename_all = "camelCase")]
 pub struct StateEntry {

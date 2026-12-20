@@ -1,4 +1,4 @@
-//! RPC-клиент DataLens Public API и операции над объектами каждого типа.
+//! RPC client for the DataLens Public API and the operations on each kind of object.
 
 use std::error::Error as _;
 use std::fmt;
@@ -14,7 +14,7 @@ use crate::normalize::{Replacements, first_text, normalize, replace_in_spec, tru
 
 const MAX_ATTEMPTS: u32 = 4;
 
-/// Ошибка обращения к API. При построении плана она превращается в конфликт, а не обрывает его.
+/// An API call error. While a plan is built it becomes a conflict instead of aborting the plan.
 #[derive(Debug)]
 pub struct ApiError(pub String);
 
@@ -26,7 +26,7 @@ impl fmt::Display for ApiError {
 
 impl std::error::Error for ApiError {}
 
-/// Выполняет future на общем однопоточном runtime: HTTP и S3 в остальном коде синхронны.
+/// Runs a future on the shared single-threaded runtime: HTTP and S3 are synchronous elsewhere in the code.
 pub fn block_on<F: Future>(future: F) -> F::Output {
     static RUNTIME: OnceLock<tokio::runtime::Runtime> = OnceLock::new();
     RUNTIME
@@ -44,7 +44,7 @@ pub struct Client {
     base_url: String,
 }
 
-/// Повторяются только сбои сети и таймауты; оборванный посреди ответа обмен — нет.
+/// Only network failures and timeouts are retried; an exchange cut off mid-response is not.
 fn retryable(error: &reqwest::Error) -> bool {
     if error.is_timeout() || error.is_connect() {
         return true;
@@ -107,7 +107,7 @@ impl Client {
         })
     }
 
-    /// Вызов метода API; ответ, который не является объектом, оборачивается в `{"value": …}`.
+    /// Calls an API method; a response that is not an object is wrapped as `{"value": ...}`.
     pub fn rpc(&self, method: &str, payload: Value) -> Result<Map<String, Value>> {
         let url = format!("{}/rpc/{method}", self.base_url);
         let body = payload.to_string();
@@ -219,7 +219,7 @@ fn methods(kind: ObjectKind) -> Methods {
     }
 }
 
-/// Сам объект внутри ответа: API кладёт его под ключ, зависящий от типа.
+/// The object itself inside a response: the API puts it under a key that depends on the kind.
 fn unwrap(response: &Map<String, Value>) -> &Map<String, Value> {
     ["entry", "dataset", "connection", "chart", "dashboard"]
         .iter()
@@ -261,7 +261,7 @@ pub fn get(client: &Client, kind: ObjectKind, remote_id: &str, workbook_id: &str
     ))
 }
 
-/// Спецификация объекта в том виде, в каком она хранится в репозитории и уходит в create/update.
+/// The object spec as it is stored in the repository and sent to create/update.
 pub fn canonical_spec(kind: ObjectKind, remote: &RemoteObject) -> Map<String, Value> {
     let Value::Object(mut entry) = normalize(&Value::Object(unwrap(&remote.payload).clone())) else {
         unreachable!("normalize keeps an object an object")
@@ -302,8 +302,8 @@ pub fn canonical_spec(kind: ObjectKind, remote: &RemoteObject) -> Map<String, Va
             json!({"entry": projection, "mode": "save"})
         }
         ObjectKind::Connection | ObjectKind::Dataset => {
-            // От окружения зависит только идентификатор самого объекта. Вложенные `id`
-            // (элементы дашборда, аватары датасета, слои чарта) значимы и остаются.
+            // Only the identifier of the object itself depends on the environment. Nested `id`s
+            // (dashboard items, dataset avatars, chart layers) are meaningful and stay.
             entry.shift_remove("entryId");
             entry.shift_remove(methods(kind).id_field);
             if entry.get("id").and_then(Value::as_str) == Some(&remote.remote_id) {
@@ -318,7 +318,7 @@ pub fn canonical_spec(kind: ObjectKind, remote: &RemoteObject) -> Map<String, Va
     }
 }
 
-/// Вложенный объект `entry` тела запроса для дашбордов и Editor-чартов.
+/// The nested `entry` object of the request body for dashboards and Editor charts.
 fn entry_of<'a>(
     body: &'a mut Map<String, Value>,
     obj: &CanonicalObject,

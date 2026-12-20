@@ -1,4 +1,4 @@
-//! Пример из `examples/` проходит проверку на схемах, встроенных в бинарник.
+//! The example in `examples/` passes validation with the schemas built into the binary.
 
 use std::process::Command;
 

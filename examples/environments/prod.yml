@@ -1,5 +1,5 @@
-# Боевое окружение: state хранится в S3-совместимом хранилище.
-# Учётные данные — стандартные переменные AWS_ACCESS_KEY_ID и AWS_SECRET_ACCESS_KEY.
+# Production environment: the state is kept in S3-compatible storage.
+# Credentials come from the standard AWS_ACCESS_KEY_ID and AWS_SECRET_ACCESS_KEY variables.
 organizationId: ${DATALENS_ORGANIZATION_ID}
 collectionId: ${DATALENS_PROD_COLLECTION_ID}
 tokenEnv: DATALENS_IAM_TOKEN

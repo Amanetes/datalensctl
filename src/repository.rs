@@ -1,4 +1,4 @@
-//! Объекты и манифесты в каталоге `workbooks/`.
+//! Objects and manifests in the `workbooks/` directory.
 
 use std::cell::OnceCell;
 use std::path::{Path, PathBuf};
@@ -41,7 +41,7 @@ pub fn read_json(path: &Path) -> Result<Value> {
     serde_json::from_str(&read(path)?).with_context(|| format!("Invalid JSON in {}", path.display()))
 }
 
-/// Записывает файл, создавая недостающие каталоги.
+/// Writes a file, creating missing directories.
 pub fn write(path: &Path, text: &str) -> Result<()> {
     if let Some(parent) = path.parent() {
         std::fs::create_dir_all(parent).with_context(|| format!("Cannot create {}", parent.display()))?;
@@ -49,7 +49,7 @@ pub fn write(path: &Path, text: &str) -> Result<()> {
     std::fs::write(path, text).with_context(|| format!("Cannot write {}", path.display()))
 }
 
-/// Файлы под `base` (рекурсивно, в порядке имён), прошедшие отбор.
+/// Files under `base` (recursively, in name order) that pass the filter.
 pub fn files(base: &Path, accept: impl Fn(&Path) -> bool) -> Vec<PathBuf> {
     WalkDir::new(base)
         .sort_by_file_name()
@@ -89,7 +89,7 @@ impl Repository {
         }
     }
 
-    /// Схема из `<root>/schemas/<name>`, если такой файл есть, иначе встроенная в бинарник.
+    /// The schema from `<root>/schemas/<name>` if that file exists, otherwise the one built into the binary.
     fn schema(&self, name: &str, embedded: &str) -> Result<Validator> {
         let path = self.root.join("schemas").join(name);
         let (raw, origin) = if path.exists() {
@@ -104,7 +104,7 @@ impl Repository {
         self.root.join(selection.unwrap_or(Path::new("workbooks")))
     }
 
-    /// Все объекты под `selection` (по умолчанию `workbooks/`), по logical ID.
+    /// All objects under `selection` (`workbooks/` by default), by logical ID.
     pub fn load(&self, selection: Option<&Path>) -> Result<Objects> {
         let is_object = |path: &Path| {
             let name = file_name(path);
@@ -159,7 +159,7 @@ impl Repository {
         })
     }
 
-    /// Манифесты воркбуков под `selection`, проверенные по схеме.
+    /// Workbook manifests under `selection`, validated against the schema.
     pub fn manifests(&self, selection: Option<&Path>) -> Result<Vec<(PathBuf, Value)>> {
         let schema = self.schema("manifest.schema.json", MANIFEST_SCHEMA)?;
         let mut result = Vec::new();
