@@ -192,8 +192,9 @@ datalens:apply:
     - datalensctl --root datalens apply --env prod --workbook-id "$WORKBOOK_ID" --plan prod.plan.json "$SELECTION"
 ```
 
-Pin the image by digest (`amanethes/datalensctl@sha256:…`) in pipelines that hold production
-secrets: a tag can be moved to another image, a digest cannot.
+Use a version tag such as `:0.1.0`, not `:latest`: version tags in this repository are immutable
+and always point to the same image. For a stricter guarantee, add the digest:
+`amanethes/datalensctl:0.1.0@sha256:…`.
 
 Exit codes: `0` success, `1` error, `2` wrong arguments, differences found by `drift`, or conflicts
 found by `plan`.
