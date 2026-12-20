@@ -50,23 +50,31 @@ cargo install --git https://github.com/Amanetes/datalensctl
 
 ## Quick start
 
-### 1. Create a folder
+### 1. Create the configuration
 
-```text
-datalens/
-  environments/
-    dev.yml
-    prod.yml
-  workbooks/
+In the folder where the dashboards will live (usually inside your Git repository):
+
+```sh
+datalensctl init
 ```
 
-A ready-made example is in [`examples/`](examples).
+It creates everything that is needed and never overwrites existing files:
+
+```text
+environments/
+  dev.yml          # settings of the dev environment
+workbooks/         # the dashboards will be saved here
+.gitignore         # keeps local state, plans and .env out of Git
+```
+
+All other commands find this folder on their own when you run them from it or from any folder
+inside it, the same way `git` finds its repository.
 
 ### 2. Describe your environments
 
-An environment is one DataLens workspace: dev, production and so on. Each one is a small file.
-
-`environments/dev.yml`:
+An environment is one DataLens workspace: dev, production and so on. Each one is a small file in
+`environments/`. `init` has already filled them in; usually you only need to add your database
+connection to `bindings`:
 
 ```yaml
 organizationId: ${DATALENS_ORGANIZATION_ID}
@@ -80,6 +88,13 @@ bindings:
 the database connection. On the left is the name used in the files, on the right is the variable
 that holds the real ID of that connection in this environment.
 
+More environments are added with one command, for example production:
+
+```sh
+datalensctl env add prod --bind connection.clickhouse_main=DATALENS_PROD_CONNECTION_ID
+datalensctl env list
+```
+
 ### 3. Set the variables
 
 ```sh
@@ -88,23 +103,29 @@ export DATALENS_DEV_CONNECTION_ID=...     # ID of the connection in dev
 export DATALENS_IAM_TOKEN="$(yc iam create-token)"
 ```
 
+Check that nothing is missing. The command prints the names of the variables, never their values:
+
+```sh
+datalensctl env check dev
+```
+
 ### 4. Import a workbook
 
 The workbook ID is the part of its address after `/workbooks/`.
 
 ```sh
-datalensctl --root datalens import --env dev --workbook-id <ID> \
+datalensctl import --env dev --workbook-id <ID> \
   --target workbooks/sales --name sales
 ```
 
-The files appear in `datalens/workbooks/sales`. Commit them.
+The files appear in `workbooks/sales`. Commit them.
 
 ### 5. Save later changes
 
 After you edit something in the browser:
 
 ```sh
-datalensctl --root datalens pull --env dev --workbook-id <ID> workbooks/sales
+datalensctl pull --env dev --workbook-id <ID> workbooks/sales
 ```
 
 `git diff` now shows exactly what changed.
@@ -112,8 +133,8 @@ datalensctl --root datalens pull --env dev --workbook-id <ID> workbooks/sales
 ### 6. Roll out to production
 
 ```sh
-datalensctl --root datalens plan  --env prod --workbook-id <PROD ID> --out prod.plan.json workbooks/sales
-datalensctl --root datalens apply --env prod --workbook-id <PROD ID> --plan prod.plan.json workbooks/sales
+datalensctl plan  --env prod --workbook-id <PROD ID> --out prod.plan.json workbooks/sales
+datalensctl apply --env prod --workbook-id <PROD ID> --plan prod.plan.json workbooks/sales
 ```
 
 `plan` prints a list: `+` create, `~` update, `-` delete, `=` no change, `!` conflict.
@@ -123,6 +144,8 @@ datalensctl --root datalens apply --env prod --workbook-id <PROD ID> --plan prod
 
 | Command | What it does | Changes DataLens |
 |---|---|---|
+| `init` | Creates the configuration in a folder | no |
+| `env list`, `env add`, `env check` | Shows, creates and checks environments | no |
 | `validate` | Checks that the files are correct | no |
 | `import` | Saves an existing workbook into files | no |
 | `import-collection` | Saves every workbook of a collection | no |
@@ -132,7 +155,10 @@ datalensctl --root datalens apply --env prod --workbook-id <PROD ID> --plan prod
 | `apply` | Applies a saved plan | **yes** |
 | `embedding-secret`, `embed` | Manage private embedding keys and links | **yes** |
 
-Run `datalensctl <command> --help` for the options.
+Run `datalensctl <command> --help` for the options. The folder is found automatically; to point at
+another one, use `--root <dir>` or the `DATALENSCTL_ROOT` variable.
+
+Shell completion: `datalensctl completions zsh` (also `bash`, `fish`) prints a script for your shell.
 
 ## Environment settings
 
@@ -151,7 +177,16 @@ The tool remembers which file corresponds to which object in DataLens. This reco
 **state**. Every environment has its own.
 
 By default it is a local file, `.datalens-state/<environment>.json`. That is fine for dev. For
-production, keep it in S3-compatible storage so that the pipeline and your teammates share it:
+production, keep it in S3-compatible storage so that the pipeline and your teammates share it.
+Either create the environment that way:
+
+```sh
+datalensctl env add prod --bucket '${DATALENS_STATE_BUCKET}' \
+  --endpoint-url https://storage.yandexcloud.net \
+  --bind connection.clickhouse_main=DATALENS_PROD_CONNECTION_ID
+```
+
+or edit the `state` section of an existing file:
 
 ```yaml
 state:
@@ -170,7 +205,7 @@ GitLab CI example:
 
 ```yaml
 .datalens:
-  image: amanethes/datalensctl:0.1.0
+  image: amanethes/datalensctl:0.2.0
 
 datalens:validate:
   extends: .datalens
