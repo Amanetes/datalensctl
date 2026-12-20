@@ -286,10 +286,23 @@ fn connect(root: &Path, env: &str) -> Result<(Environment, Client)> {
 }
 
 /// Каталог с `environments/`: от текущего вверх по дереву, как git ищет `.git`; иначе текущий.
+///
+/// Поиск не выходит за пределы git-репозитория, а вне репозитория — за пределы домашнего
+/// каталога: файл окружения задаёт адрес API, на который уходит токен, поэтому чужой каталог
+/// выше по дереву (например, в `/tmp`) подхватывать нельзя.
 fn find_root() -> PathBuf {
     let current = std::env::current_dir().unwrap_or_else(|_| PathBuf::from("."));
+    let home = std::env::var_os("HOME").map(PathBuf::from);
+    let boundary = current
+        .ancestors()
+        .find(|dir| dir.join(".git").exists())
+        .or_else(|| current.ancestors().find(|dir| Some(*dir) == home.as_deref()));
+    let Some(boundary) = boundary else {
+        return current;
+    };
     current
         .ancestors()
+        .take_while(|dir| dir.starts_with(boundary))
         .find(|dir| dir.join("environments").is_dir())
         .unwrap_or(&current)
         .to_path_buf()
