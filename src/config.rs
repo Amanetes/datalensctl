@@ -1,4 +1,4 @@
-//! Конфигурация окружения: `environments/<имя>.yml`.
+//! Environment configuration: `environments/<name>.yml`.
 
 use std::path::Path;
 
@@ -44,7 +44,7 @@ pub struct Environment {
     pub token_env: String,
     #[serde(default)]
     pub state: StateConfig,
-    /// Logical ID внешнего объекта → переменная окружения с его идентификатором.
+    /// Logical ID of an external object -> environment variable holding its identifier.
     #[serde(default)]
     pub bindings: IndexMap<String, String>,
 }
@@ -57,7 +57,7 @@ fn default_token_env() -> String {
     "DATALENS_IAM_TOKEN".into()
 }
 
-/// Идентификатор организации в YAML может быть записан и строкой, и числом.
+/// The organization ID may be written in YAML either as a string or as a number.
 fn scalar<'de, D: serde::Deserializer<'de>>(deserializer: D) -> Result<String, D::Error> {
     match Value::deserialize(deserializer)? {
         Value::String(text) => Ok(text),
@@ -68,7 +68,7 @@ fn scalar<'de, D: serde::Deserializer<'de>>(deserializer: D) -> Result<String, D
     }
 }
 
-/// Строки вида `${NAME}` заменяются значением переменной окружения.
+/// Strings of the form `${NAME}` are replaced with the value of that environment variable.
 fn expand(value: Value) -> Result<Value> {
     Ok(match value {
         Value::Object(map) => Value::Object(
@@ -122,7 +122,7 @@ impl Environment {
         }
     }
 
-    /// Идентификаторы внешних объектов из переменных окружения: logical ID → remote ID.
+    /// Identifiers of external objects taken from environment variables: logical ID -> remote ID.
     pub fn resolve_bindings(&self) -> Result<IndexMap<String, String>> {
         let mut resolved = IndexMap::new();
         for (logical_id, env_name) in &self.bindings {

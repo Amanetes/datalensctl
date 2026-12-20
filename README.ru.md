@@ -50,24 +50,31 @@ cargo install --git https://github.com/Amanetes/datalensctl
 
 ## Быстрый старт
 
-### 1. Создайте каталог
+### 1. Создайте конфигурацию
 
-```text
-datalens/
-  environments/
-    dev.yml
-    prod.yml
-  workbooks/
+В папке, где будут лежать дашборды (обычно внутри вашего Git-репозитория):
+
+```sh
+datalensctl init
 ```
 
-Готовый пример лежит в [`examples/`](examples).
+Команда создаёт всё необходимое и никогда не перезаписывает существующие файлы:
+
+```text
+environments/
+  dev.yml          # настройки окружения dev
+workbooks/         # сюда будут сохраняться дашборды
+.gitignore         # не пускает в Git локальный state, планы и .env
+```
+
+Остальные команды находят эту папку сами, если запускать их из неё или из любой вложенной папки, —
+так же, как `git` находит свой репозиторий.
 
 ### 2. Опишите окружения
 
 Окружение — это одно рабочее пространство DataLens: dev, прод и так далее. Каждое описывается
-небольшим файлом.
-
-`environments/dev.yml`:
+небольшим файлом в `environments/`. `init` их уже заполнил; обычно остаётся только добавить
+подключение к базе данных в `bindings`:
 
 ```yaml
 organizationId: ${DATALENS_ORGANIZATION_ID}
@@ -82,6 +89,13 @@ bindings:
 обычно это подключение к базе данных. Слева имя, под которым подключение упоминается в файлах,
 справа — переменная с настоящим идентификатором этого подключения в данном окружении.
 
+Новые окружения добавляются одной командой, например боевое:
+
+```sh
+datalensctl env add prod --bind connection.clickhouse_main=DATALENS_PROD_CONNECTION_ID
+datalensctl env list
+```
+
 ### 3. Задайте переменные
 
 ```sh
@@ -90,23 +104,29 @@ export DATALENS_DEV_CONNECTION_ID=...     # идентификатор подк�
 export DATALENS_IAM_TOKEN="$(yc iam create-token)"
 ```
 
+Проверьте, что ничего не забыто. Команда печатает имена переменных, но никогда не их значения:
+
+```sh
+datalensctl env check dev
+```
+
 ### 4. Импортируйте воркбук
 
 Идентификатор воркбука — часть его адреса после `/workbooks/`.
 
 ```sh
-datalensctl --root datalens import --env dev --workbook-id <ID> \
+datalensctl import --env dev --workbook-id <ID> \
   --target workbooks/sales --name sales
 ```
 
-Файлы появятся в `datalens/workbooks/sales`. Закоммитьте их.
+Файлы появятся в `workbooks/sales`. Закоммитьте их.
 
 ### 5. Сохраняйте дальнейшие правки
 
 После того как вы что-то изменили в браузере:
 
 ```sh
-datalensctl --root datalens pull --env dev --workbook-id <ID> workbooks/sales
+datalensctl pull --env dev --workbook-id <ID> workbooks/sales
 ```
 
 `git diff` покажет, что именно изменилось.
@@ -114,8 +134,8 @@ datalensctl --root datalens pull --env dev --workbook-id <ID> workbooks/sales
 ### 6. Выкатите на прод
 
 ```sh
-datalensctl --root datalens plan  --env prod --workbook-id <ID на проде> --out prod.plan.json workbooks/sales
-datalensctl --root datalens apply --env prod --workbook-id <ID на проде> --plan prod.plan.json workbooks/sales
+datalensctl plan  --env prod --workbook-id <ID на проде> --out prod.plan.json workbooks/sales
+datalensctl apply --env prod --workbook-id <ID на проде> --plan prod.plan.json workbooks/sales
 ```
 
 `plan` печатает список: `+` создать, `~` обновить, `-` удалить, `=` без изменений, `!` конфликт.
@@ -125,6 +145,8 @@ datalensctl --root datalens apply --env prod --workbook-id <ID на проде> 
 
 | Команда | Что делает | Меняет DataLens |
 |---|---|---|
+| `init` | Создаёт конфигурацию в папке | нет |
+| `env list`, `env add`, `env check` | Показывает, создаёт и проверяет окружения | нет |
 | `validate` | Проверяет, что файлы корректны | нет |
 | `import` | Сохраняет существующий воркбук в файлы | нет |
 | `import-collection` | Сохраняет все воркбуки коллекции | нет |
@@ -134,7 +156,11 @@ datalensctl --root datalens apply --env prod --workbook-id <ID на проде> 
 | `apply` | Применяет сохранённый план | **да** |
 | `embedding-secret`, `embed` | Ключи и ссылки приватного встраивания | **да** |
 
-Параметры команды показывает `datalensctl <команда> --help`.
+Параметры команды показывает `datalensctl <команда> --help`. Папка находится автоматически; чтобы
+указать другую, используйте `--root <папка>` или переменную `DATALENSCTL_ROOT`.
+
+Автодополнение: `datalensctl completions zsh` (а также `bash`, `fish`) печатает скрипт для вашей
+оболочки.
 
 ## Настройки окружения
 
@@ -153,7 +179,16 @@ datalensctl --root datalens apply --env prod --workbook-id <ID на проде> 
 **state**. У каждого окружения он свой.
 
 По умолчанию это локальный файл `.datalens-state/<окружение>.json`. Для dev этого достаточно. Для
-прода храните state в S3-совместимом хранилище, чтобы он был общим для пайплайна и коллег:
+прода храните state в S3-совместимом хранилище, чтобы он был общим для пайплайна и коллег.
+Можно сразу создать окружение таким:
+
+```sh
+datalensctl env add prod --bucket '${DATALENS_STATE_BUCKET}' \
+  --endpoint-url https://storage.yandexcloud.net \
+  --bind connection.clickhouse_main=DATALENS_PROD_CONNECTION_ID
+```
+
+или отредактировать раздел `state` в существующем файле:
 
 ```yaml
 state:
@@ -172,7 +207,7 @@ state:
 
 ```yaml
 .datalens:
-  image: amanethes/datalensctl:0.1.0
+  image: amanethes/datalensctl:0.2.0
 
 datalens:validate:
   extends: .datalens

@@ -1,4 +1,4 @@
-//! Команды `validate`, `plan`, `drift`, `apply` и `pull`.
+//! The `validate`, `plan`, `drift`, `apply` and `pull` commands.
 
 use std::collections::{BTreeSet, HashMap};
 use std::path::Path;
@@ -14,8 +14,8 @@ use crate::plan::{build_plan, desired_hash};
 use crate::repository::{Repository, files};
 use crate::state::StateBackend;
 
-/// Коммит, на котором построен план: `apply` отказывается применять план с другого коммита.
-/// В CI берётся из `CI_COMMIT_SHA`, иначе — `git rev-parse HEAD`.
+/// The commit the plan was built on: `apply` refuses a plan made on another commit.
+/// Taken from `CI_COMMIT_SHA` in CI, otherwise from `git rev-parse HEAD`.
 pub fn current_commit() -> Result<String> {
     if let Some(sha) = std::env::var("CI_COMMIT_SHA")
         .ok()
@@ -110,8 +110,8 @@ pub fn make_plan(
     validate_repository(repo, selection)?;
     let objects = repo.load(selection)?;
     let state = backend.load()?;
-    // В файлах вместо идентификаторов DataLens стоят logical ID — и управляемых объектов,
-    // и внешних (bindings); ответ API приводится к тому же виду перед сравнением.
+    // Files hold logical IDs instead of DataLens identifiers, both for managed objects and for
+    // external ones (bindings); the API response is brought to the same form before comparing.
     let mut replacements: Replacements = state
         .objects
         .iter()
@@ -179,7 +179,7 @@ pub fn apply_plan(
             state.serial
         );
     }
-    // logical ID → идентификатор в DataLens: внешние объекты и уже созданные управляемые.
+    // logical ID -> identifier in DataLens: external objects and managed ones already created.
     let mut replacements: Replacements = environment.resolve_bindings()?;
     for (logical_id, entry) in &state.objects {
         replacements.insert(logical_id.clone(), entry.remote_id.clone());
@@ -209,7 +209,7 @@ pub fn apply_plan(
         let remote = match change.action {
             Action::Create => api::create(client, obj, workbook_id, &replacements)?,
             Action::Noop | Action::Update => {
-                // Правки между plan и apply ловятся, даже если state не менялся.
+                // Edits made between plan and apply are caught even if the state did not change.
                 let current = current()?;
                 let latest = api::get(client, obj.kind, &current.remote_id, workbook_id)?;
                 if revision_changed(change.remote_revision.as_deref(), latest.revision.as_deref()) {
@@ -229,8 +229,8 @@ pub fn apply_plan(
             }
             action => bail!("Unexpected action for managed object: {}", action.name()),
         };
-        // Идентификатор и ревизия сохраняются до проверки чтением: если она не пройдёт,
-        // новый план сведёт изменение, а не создаст дубликат.
+        // The identifier and revision are saved before the read-back check: if it fails, the next
+        // plan converges the change instead of creating a duplicate.
         let mut entry = StateEntry {
             content_hash: None,
             kind: Some(obj.kind),
@@ -287,7 +287,7 @@ pub fn apply_plan(
     Ok(output)
 }
 
-/// Переносит состояние DataLens в файлы уже импортированных объектов.
+/// Copies the state of DataLens into the files of objects that are already imported.
 pub fn pull(
     repo: &Repository,
     backend: &mut dyn StateBackend,

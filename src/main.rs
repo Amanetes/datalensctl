@@ -1,4 +1,4 @@
-//! `datalensctl` — объекты DataLens как код: проверка, план, применение, импорт.
+//! `datalensctl`: DataLens objects as code. Validate, plan, apply, import.
 
 mod api;
 mod config;
@@ -10,14 +10,15 @@ mod normalize;
 mod plan;
 mod repository;
 mod service;
+mod setup;
 mod state;
 
-use std::io;
+use std::io::{self, IsTerminal};
 use std::path::{Path, PathBuf};
 use std::process::ExitCode;
 
 use anyhow::{Result, bail};
-use clap::{Args, Parser, Subcommand, ValueEnum};
+use clap::{Args, CommandFactory, Parser, Subcommand, ValueEnum};
 use serde::Serialize;
 use serde_json::{Value, json};
 
@@ -27,11 +28,22 @@ use crate::model::Action;
 use crate::repository::Repository;
 
 #[derive(Parser)]
-#[command(name = "datalensctl", version, about = "Manage DataLens objects as code")]
+#[command(
+    name = "datalensctl",
+    version,
+    about = "Keep DataLens dashboards in Git",
+    after_help = "Get started:
+  datalensctl init                 create the configuration in this directory
+  datalensctl env check dev        see which environment variables to set
+  datalensctl import --env dev --workbook-id <ID> --target workbooks/sales --name sales
+  datalensctl plan --env prod --workbook-id <ID> workbooks/sales
+
+Docs: https://github.com/Amanetes/datalensctl"
+)]
 struct Cli {
-    /// datalens directory
-    #[arg(long, default_value = ".")]
-    root: PathBuf,
+    /// Directory with `environments/` and `workbooks/` [default: found from the current directory]
+    #[arg(long, global = true, env = "DATALENSCTL_ROOT")]
+    root: Option<PathBuf>,
     #[command(subcommand)]
     command: Command,
 }
@@ -46,6 +58,22 @@ struct Remote {
 
 #[derive(Subcommand)]
 enum Command {
+    /// Create the configuration: environments, the workbooks folder and .gitignore rules
+    Init {
+        /// Directory to set up
+        #[arg(default_value = ".")]
+        dir: PathBuf,
+        /// Environments to create
+        #[arg(long = "env", default_values = ["dev"])]
+        environments: Vec<String>,
+    },
+    /// Manage environments
+    Env {
+        #[command(subcommand)]
+        command: EnvCommand,
+    },
+    /// Print a shell completion script
+    Completions { shell: clap_complete::Shell },
     /// Validate canonical objects and manifests
     Validate { selection: Option<PathBuf> },
     /// Compare the repository with DataLens and save a plan
@@ -111,6 +139,36 @@ enum Command {
         #[command(subcommand)]
         command: EmbedCommand,
     },
+}
+
+#[derive(Subcommand)]
+enum EnvCommand {
+    /// List environments
+    List,
+    /// Create environments/<NAME>.yml
+    Add {
+        name: String,
+        /// Keep the state in this S3 bucket instead of a local file; `${VAR}` reads a variable
+        #[arg(long)]
+        bucket: Option<String>,
+        /// Address of the S3-compatible storage
+        #[arg(long, requires = "bucket")]
+        endpoint_url: Option<String>,
+        /// External object: LOGICAL_ID=VARIABLE, for example connection.main=DATALENS_DEV_CONNECTION_ID
+        #[arg(long = "bind", value_parser = binding)]
+        bindings: Vec<(String, String)>,
+    },
+    /// Show which environment variables an environment needs and whether they are set
+    Check { name: String },
+}
+
+fn binding(text: &str) -> Result<(String, String), String> {
+    match text.split_once('=') {
+        Some((logical_id, variable)) if !logical_id.is_empty() && !variable.is_empty() => {
+            Ok((logical_id.to_string(), variable.to_string()))
+        }
+        _ => Err("expected LOGICAL_ID=VARIABLE".into()),
+    }
 }
 
 #[derive(Subcommand)]
@@ -188,14 +246,14 @@ enum EmbedCommand {
     },
 }
 
-/// Абсолютный путь без символических ссылок; для ещё не созданного файла — просто абсолютный.
+/// Absolute path without symlinks; for a file that does not exist yet, just the absolute path.
 fn resolve(path: &Path) -> PathBuf {
     path.canonicalize()
         .or_else(|_| std::path::absolute(path))
         .unwrap_or_else(|_| path.to_path_buf())
 }
 
-/// Однострочный JSON с ключами по алфавиту и пробелами после `,` и `:`.
+/// One-line JSON with sorted keys and a space after `,` and `:`.
 fn one_line(value: &Value) -> String {
     struct Spaced;
     impl serde_json::ser::Formatter for Spaced {
@@ -227,10 +285,111 @@ fn connect(root: &Path, env: &str) -> Result<(Environment, Client)> {
     Ok((config, client))
 }
 
+/// The directory with `environments/`: searched upwards from the current one, the way git looks for `.git`; otherwise the current one.
+///
+/// The search stays inside the git repository, or inside the home directory when there is no
+/// repository: an environment file sets the API address the token is sent to, so a foreign
+/// directory higher up the tree (for example in `/tmp`) must not be picked up.
+fn find_root() -> PathBuf {
+    let current = std::env::current_dir().unwrap_or_else(|_| PathBuf::from("."));
+    let home = std::env::var_os("HOME").map(PathBuf::from);
+    let boundary = current
+        .ancestors()
+        .find(|dir| dir.join(".git").exists())
+        .or_else(|| current.ancestors().find(|dir| Some(*dir) == home.as_deref()));
+    let Some(boundary) = boundary else {
+        return current;
+    };
+    current
+        .ancestors()
+        .take_while(|dir| dir.starts_with(boundary))
+        .find(|dir| dir.join("environments").is_dir())
+        .unwrap_or(&current)
+        .to_path_buf()
+}
+
+/// The plan for a terminal: the action mark at the start of a line is coloured.
+fn show_plan(text: &str) {
+    if !io::stdout().is_terminal() || std::env::var_os("NO_COLOR").is_some() {
+        println!("{text}");
+        return;
+    }
+    for line in text.lines() {
+        let color = match line.as_bytes().first() {
+            Some(b'+') => "32",
+            Some(b'~') => "33",
+            Some(b'-') => "31",
+            Some(b'!') => "1;31",
+            Some(b'=') => "2",
+            _ => "",
+        };
+        if color.is_empty() {
+            println!("{line}")
+        } else {
+            println!("\x1b[{color}m{line}\x1b[0m")
+        }
+    }
+}
+
 fn run(cli: Cli) -> Result<u8> {
-    let root = resolve(&cli.root);
+    let root = resolve(&cli.root.unwrap_or_else(find_root));
     let repo = Repository::new(root.clone());
     match cli.command {
+        Command::Init { dir, environments } => {
+            let environments: Vec<_> = environments
+                .iter()
+                .map(|name| setup::NewEnvironment {
+                    name,
+                    bucket: None,
+                    endpoint_url: None,
+                    bindings: &[],
+                })
+                .collect();
+            for line in setup::init(&dir, &environments)? {
+                println!("{line}");
+            }
+            let first = environments.first().map_or("dev", |env| env.name);
+            println!("\nNext steps:");
+            println!("  1. Edit the files in {}", dir.join("environments").display());
+            println!("  2. datalensctl env check {first}");
+            println!(
+                "  3. datalensctl import --env {first} --workbook-id <ID> --target workbooks/<name> --name <name>"
+            );
+        }
+        Command::Env { command } => match command {
+            EnvCommand::List => {
+                for line in setup::list(&root)? {
+                    println!("{line}");
+                }
+            }
+            EnvCommand::Add {
+                name,
+                bucket,
+                endpoint_url,
+                bindings,
+            } => {
+                let path = setup::add_environment(
+                    &root,
+                    &setup::NewEnvironment {
+                        name: &name,
+                        bucket: bucket.as_deref(),
+                        endpoint_url: endpoint_url.as_deref(),
+                        bindings: &bindings,
+                    },
+                )?;
+                println!("Created {}", path.display());
+            }
+            EnvCommand::Check { name } => {
+                let (report, ready) = setup::check(&root, &name)?;
+                for line in report {
+                    println!("{line}");
+                }
+                return Ok(u8::from(!ready));
+            }
+        },
+        Command::Completions { shell } => {
+            clap_complete::generate(shell, &mut Cli::command(), "datalensctl", &mut io::stdout());
+        }
         Command::Validate { selection } => {
             println!("{}", service::validate_repository(&repo, selection.as_deref())?);
         }
@@ -417,7 +576,7 @@ fn run(cli: Cli) -> Result<u8> {
                 &remote.workbook_id,
                 selection.as_deref(),
             )?;
-            println!("{}", plan::format_plan(&plan));
+            show_plan(&plan::format_plan(&plan));
             return Ok(
                 if plan.changes.iter().any(|change| change.action != Action::Noop) {
                     2
@@ -444,7 +603,7 @@ fn run(cli: Cli) -> Result<u8> {
             )?;
             plan::save_plan(&plan, &out)?;
             let text = plan::format_plan(&plan);
-            println!("{text}");
+            show_plan(&text);
             if let Some(report) = report {
                 repository::write(&report, &format!("{text}\n"))?;
             }

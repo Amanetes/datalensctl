@@ -1,4 +1,4 @@
-//! Порядок применения объектов по ссылкам между ними.
+//! The order in which objects are applied, derived from the references between them.
 
 use std::collections::{BTreeMap, BTreeSet};
 
@@ -6,13 +6,13 @@ use anyhow::{Result, bail};
 
 use crate::model::{CanonicalObject, Objects};
 
-/// Топологическая сортировка: зависимости раньше зависящих, внутри уровня — по типу и logical ID.
+/// Topological sort: dependencies come before dependants; within a level, by kind and logical ID.
 pub fn dependency_order(objects: &Objects) -> Result<Vec<&CanonicalObject>> {
     let mut missing = Vec::new();
     let mut incoming: BTreeMap<&str, usize> = objects.keys().map(|id| (id.as_str(), 0)).collect();
     let mut outgoing: BTreeMap<&str, BTreeSet<&str>> = BTreeMap::new();
     for obj in objects.values() {
-        // Несколько ссылок на один объект — одна зависимость.
+        // Several references to the same object are one dependency.
         let targets: BTreeSet<&str> = obj.refs.values().map(String::as_str).collect();
         for target in targets {
             if !objects.contains_key(target) {

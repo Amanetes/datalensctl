@@ -1,4 +1,4 @@
-//! Команды `import` и `import-collection`: перенос существующих воркбуков в репозиторий.
+//! The `import` and `import-collection` commands: bring existing workbooks into the repository.
 
 use std::collections::{HashMap, HashSet};
 use std::path::{Path, PathBuf};
@@ -22,7 +22,7 @@ pub struct CollectionWorkbook {
     pub relative_path: PathBuf,
 }
 
-/// Куски текста из допустимых символов, соединённые `_`; пустой результат — `object`.
+/// Runs of allowed characters joined with `_`; an empty result becomes `object`.
 fn collapse(text: &str, keep: impl Fn(char) -> bool) -> String {
     let parts: Vec<&str> = text.split(|c| !keep(c)).filter(|part| !part.is_empty()).collect();
     let joined = parts.join("_");
@@ -34,7 +34,7 @@ fn collapse(text: &str, keep: impl Fn(char) -> bool) -> String {
     }
 }
 
-/// Идентификатор из заголовка: латиница, цифры и `_`; кириллица транслитерируется.
+/// An identifier made from a title: Latin letters, digits and `_`; Cyrillic is transliterated.
 pub fn slug(value: &str) -> String {
     let transliterated: String = value
         .nfkc()
@@ -84,7 +84,7 @@ pub fn slug(value: &str) -> String {
     collapse(&transliterated, |c| c.is_ascii_lowercase() || c.is_ascii_digit())
 }
 
-/// Имя файла или каталога из заголовка: буквы любого алфавита, цифры и `_`.
+/// A file or directory name made from a title: letters of any alphabet, digits and `_`.
 pub fn path_slug(value: &str) -> String {
     collapse(&value.to_lowercase().nfkc().collect::<String>(), |c| {
         c.is_alphanumeric() || c == '_'
@@ -124,7 +124,7 @@ fn logical_prefix(kind: ObjectKind) -> &'static str {
     if kind.is_chart() { "chart" } else { kind.as_str() }
 }
 
-/// Список из ответа под ключом `entries` или `items`.
+/// The list in a response under the `entries` or `items` key.
 fn listing(response: &Map<String, Value>, method: &str) -> Result<Vec<Value>> {
     match ["entries", "items"]
         .iter()
@@ -137,7 +137,7 @@ fn listing(response: &Map<String, Value>, method: &str) -> Result<Vec<Value>> {
     }
 }
 
-/// Все записи воркбука вместе с их описаниями (`getEntries`).
+/// All entries of a workbook together with their descriptions (`getEntries`).
 fn workbook_entries(client: &Client, workbook_id: &str) -> Result<Vec<Map<String, Value>>> {
     let mut references = Vec::new();
     for page in 0.. {
@@ -178,7 +178,7 @@ fn workbook_entries(client: &Client, workbook_id: &str) -> Result<Vec<Map<String
     Ok(references)
 }
 
-/// Добавляет к именам, встретившимся больше одного раза, идентификатор объекта.
+/// Appends the object identifier to names that occur more than once.
 fn disambiguate<K: std::hash::Hash + Eq + Clone>(items: &[(String, K, String)]) -> HashMap<String, String> {
     let mut counts: HashMap<&K, usize> = HashMap::new();
     for (_, key, _) in items {
@@ -262,7 +262,7 @@ pub fn import_workbook(
         }
         let remote = api::get(client, *kind, remote_id, workbook_id)?;
         let raw_spec = Value::Object(api::canonical_spec(*kind, &remote));
-        // Идентификаторы других объектов воркбука заменяются их logical ID.
+        // Identifiers of other objects of the workbook are replaced with their logical IDs.
         let referenced: Replacements = discovered
             .iter()
             .map(|(other, ..)| other)
@@ -308,7 +308,7 @@ pub fn import_workbook(
         },
         "spec": {"objects": ordered, "externalBindings": external_bindings},
     });
-    // Длинные logical ID остаются обычными строками, а не блоками `>-`.
+    // Long logical IDs stay plain strings instead of `>-` blocks.
     let options = serde_saphyr::ser_options! { prefer_block_scalars: false };
     let manifest =
         serde_saphyr::to_string_with_options(&manifest, options).context("Cannot serialize manifest")?;
@@ -393,7 +393,7 @@ fn visit(
     Ok(())
 }
 
-/// Воркбуки коллекции (с вложенными при `recursive`) с путями, повторяющими её иерархию.
+/// The workbooks of a collection (nested ones too with `recursive`), with paths that mirror its hierarchy.
 pub fn discover_collection_workbooks(
     client: &Client,
     collection_id: &str,
@@ -436,7 +436,7 @@ pub fn discover_collection_workbooks(
     Ok(discovered)
 }
 
-/// Импортирует все воркбуки коллекции; возвращает каждый с числом его объектов.
+/// Imports every workbook of a collection; returns each one with the number of its objects.
 pub fn import_collection(
     repo: &Repository,
     backend: &mut dyn StateBackend,

@@ -1,5 +1,5 @@
-# cargo-chef собирает зависимости отдельным слоем: он пересобирается только при изменении
-# Cargo.toml или Cargo.lock, а не при каждой правке кода.
+# cargo-chef builds the dependencies as a separate layer: it is rebuilt only when Cargo.toml
+# or Cargo.lock changes, not on every code edit.
 FROM rust:1-alpine AS chef
 RUN apk add --no-cache build-base cmake perl && cargo install cargo-chef --locked
 WORKDIR /src

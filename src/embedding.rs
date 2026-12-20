@@ -1,4 +1,4 @@
-//! Ключи и встраивания для приватного показа дашбордов и чартов.
+//! Keys and embeds for showing dashboards and charts privately.
 
 use std::io::Write;
 use std::path::Path;
@@ -9,7 +9,7 @@ use serde_json::{Value, json};
 use crate::api::Client;
 use crate::normalize::text;
 
-/// Создаёт ключ встраивания и сохраняет приватный ключ в новый файл с правами 0600.
+/// Creates an embedding key and saves the private key to a new file with mode 0600.
 pub fn create_embedding_secret(
     client: &Client,
     workbook_id: &str,
@@ -50,7 +50,7 @@ pub fn create_embedding_secret(
     created
 }
 
-/// Список из ответа API, который пришёл не объектом.
+/// A list from an API response that did not come as an object.
 pub fn list_result(client: &Client, method: &str, payload: Value) -> Result<Value> {
     match client.rpc(method, payload)?.remove("value") {
         Some(value @ Value::Array(_)) => Ok(value),
