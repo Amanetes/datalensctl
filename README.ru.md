@@ -36,7 +36,7 @@ DataLens редактируют вручную в браузере. Это уд�
 Docker:
 
 ```sh
-docker run --rm -v "$PWD:/work" amanethes/datalensctl datalensctl --help
+docker run --rm -v "$PWD:/work" amanethes/datalensctl:0.2.0 datalensctl --help
 ```
 
 Или скачайте бинарник для Linux или macOS на

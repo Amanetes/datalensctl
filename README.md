@@ -36,7 +36,7 @@ edit in DataLens (dev)  →  pull into Git  →  review  →  plan  →  apply t
 Docker:
 
 ```sh
-docker run --rm -v "$PWD:/work" amanethes/datalensctl datalensctl --help
+docker run --rm -v "$PWD:/work" amanethes/datalensctl:0.2.0 datalensctl --help
 ```
 
 Or download a binary for Linux or macOS from the
