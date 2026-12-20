@@ -133,7 +133,10 @@ jobs:
             docker buildx imagetools create -t "$IMAGE:$VERSION" \
               "$IMAGE@$(cat digest-amd64.txt)" "$IMAGE@$(cat digest-arm64.txt)"
           fi
-          docker buildx imagetools create -t "$IMAGE:latest" "$IMAGE:$VERSION"
+          # `latest` follows the newest release. If the registry keeps it immutable too, the
+          # release still succeeds: the version tag is what matters.
+          docker buildx imagetools create -t "$IMAGE:latest" "$IMAGE:$VERSION" \
+            || echo "::warning::could not move $IMAGE:latest; check tag immutability in Docker Hub"
       - uses: actions/download-artifact@v8
         with:
           pattern: bin-*
